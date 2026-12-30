@@ -113,7 +113,7 @@ struct CountdownLiveActivity: Widget {
     }
 }
 
-private func tint(_ over: Bool) -> Color { (over ? Countdown.Urgency.urgent : .calm).color }
+private func stateColor(_ over: Bool) -> Color { (over ? Countdown.Urgency.urgent : .calm).color }
 
 /// The system keeps this running, so it stays exact without any updates from the app.
 private struct LiveTimer: View {
@@ -132,7 +132,7 @@ private struct LiveTimer: View {
         .multilineTextAlignment(.trailing)
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .foregroundStyle(over ? tint(true) : .primary)
+        .foregroundStyle(over ? stateColor(true) : .primary)
     }
 }
 
@@ -142,10 +142,10 @@ private struct LiveBar: View {
 
     var body: some View {
         if over {
-            DayBar(fraction: 0, color: tint(true))
+            DayBar(fraction: 0, color: stateColor(true))
         } else {
             ProgressView(timerInterval: state.start...state.target, countsDown: true, label: { EmptyView() }, currentValueLabel: { EmptyView() })
-                .tint(tint(false))
+                .tint(stateColor(false))
         }
     }
 }
@@ -156,11 +156,11 @@ private struct LiveRing: View {
 
     var body: some View {
         if over {
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(tint(true))
+            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(stateColor(true))
         } else {
             ProgressView(timerInterval: state.start...state.target, countsDown: true, label: { EmptyView() }, currentValueLabel: { EmptyView() })
                 .progressViewStyle(.circular)
-                .tint(tint(false))
+                .tint(stateColor(false))
                 .frame(width: 20, height: 20)
         }
     }
