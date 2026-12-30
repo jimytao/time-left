@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
                 Card {
                     if (widgets.isRequestPinAppWidgetSupported) {
                         Button(
-                            onClick = { widgets.requestPinAppWidget(ComponentName(this@MainActivity, CountdownWidget::class.java), null, null) },
+                            onClick = { widgets.requestPinAppWidget(ComponentName(this@MainActivity, CountdownWidget::class.java), null, CountdownWidget.tick(this@MainActivity)) },
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text("Add the widget") }
                     } else {
@@ -82,5 +82,10 @@ class MainActivity : ComponentActivity() {
                     style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        CountdownWidget.updateAll(this)
     }
 }

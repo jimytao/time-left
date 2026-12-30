@@ -84,8 +84,9 @@ class CountdownWidget : AppWidgetProvider() {
             }
         }
 
-        private fun tick(context: Context) = PendingIntent.getBroadcast(
-            context, 0, Intent(context, CountdownWidget::class.java).setAction(ACTION_TICK),
+        /** Redraws every widget. In the foreground, so that a busy phone does not leave a new widget empty for long. */
+        fun tick(context: Context): PendingIntent = PendingIntent.getBroadcast(
+            context, 0, Intent(context, CountdownWidget::class.java).setAction(ACTION_TICK).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
