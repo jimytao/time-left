@@ -44,8 +44,12 @@ final class HomeScreenWidgetTests: XCTestCase {
         XCTAssertTrue(home.switches.firstMatch.waitForExistence(timeout: 60), "The widget's settings did not load")
         sleep(1)
         snap("edit-widget")
-        // The label is part of the switch, so touch its right end.
-        home.switches.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        // The label is part of the switch, so touch its right end. A busy simulator can miss a touch.
+        let followsApp = home.switches.firstMatch
+        for _ in 0..<5 where followsApp.value as? String == "1" {
+            followsApp.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+            sleep(4)
+        }
         expectOnHomeScreen("Other times")
         snap("edit-widget-own-times")
     }
