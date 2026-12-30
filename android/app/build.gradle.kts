@@ -40,6 +40,8 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
+                // CI has no release key. It signs with the debug key, to try the release build on an emulator.
+                ?: if (providers.gradleProperty("testSigning").isPresent) signingConfigs.getByName("debug") else null
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

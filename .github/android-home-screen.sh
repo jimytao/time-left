@@ -20,7 +20,7 @@ grep -q '^OK (' result.txt
 
 # The release build is optimised, so check that it starts and still draws the widget that is on the home screen.
 adb logcat -c
-adb install -r "$(find apks -name release-for-test.apk)"
+adb install -r "$(find apks -name app-release.apk)"
 adb shell am start -W -n com.jimytao.timeleft/.MainActivity; sleep 3
 adb exec-out screencap -p > shots/7-release-app.png
 adb shell pidof com.jimytao.timeleft
