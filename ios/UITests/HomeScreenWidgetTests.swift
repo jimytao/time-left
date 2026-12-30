@@ -30,15 +30,17 @@ final class HomeScreenWidgetTests: XCTestCase {
         expectOnHomeScreen("Gym")
         snap("home-medium")
         addWidget(page: 2)
-        expectOnHomeScreen("Lunch")
+        expectOnHomeScreen("of the day left") // Only the large widget says this when there are other times.
+        sleep(5)
         snap("home-large")
 
         widget("bedtime").press(forDuration: 1.5)
         tap(home.buttons["Edit Widget"])
         sleep(2)
         snap("edit-widget")
-        tap(home.switches.firstMatch)
-        sleep(1)
+        // The label is part of the switch, so touch its right end.
+        home.switches.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        expectOnHomeScreen("Other times")
         snap("edit-widget-own-times")
     }
 

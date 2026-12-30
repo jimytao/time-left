@@ -232,7 +232,7 @@ struct CountdownWidgetView: View {
                 Spacer(minLength: 8)
                 VStack(spacing: 0) {
                     ForEach(others.prefix(5)) { other in
-                        Divider()
+                        Rectangle().fill(.primary.opacity(0.12)).frame(height: 1)
                         OtherRow(other: other, font: .callout, showsClock: true).padding(.vertical, 7)
                     }
                 }
