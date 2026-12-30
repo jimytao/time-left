@@ -36,7 +36,8 @@ final class HomeScreenWidgetTests: XCTestCase {
 
         widget("bedtime").press(forDuration: 1.5)
         tap(home.buttons["Edit Widget"])
-        sleep(2)
+        XCTAssertTrue(home.switches.firstMatch.waitForExistence(timeout: 60), "The widget's settings did not load")
+        sleep(1)
         snap("edit-widget")
         // The label is part of the switch, so touch its right end.
         home.switches.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()

@@ -36,7 +36,10 @@ jobs:
         run: xcodebuild test -only-testing:${{ matrix.part }} -project TimeLeft.xcodeproj -scheme TimeLeft -destination "id=$SIM" -derivedDataPath build/dd -resultBundlePath build/result.xcresult -quiet
       - name: Home Screen screenshots
         if: always() && matrix.part == 'TimeLeftUITests'
-        run: mkdir -p build/shots && xcrun xcresulttool export attachments --path build/result.xcresult --output-path build/shots/home
+        run: |
+          mkdir -p build/shots
+          xcrun xcresulttool export attachments --path build/result.xcresult --output-path build/shots/home
+          find build/shots/home -type f ! -name '*.png' ! -name '*.json' ! -name '*.txt' -delete # Screen recordings are large.
       - name: Screenshots of every size
         if: matrix.part == 'TimeLeftTests'
         run: |
