@@ -53,7 +53,7 @@ To give one widget its own times, touch and hold it, choose Edit Widget and turn
 
 ### Build
 
-Every push that touches `ios/` runs the tests on GitHub Actions and produces two artifacts: `TimeLeft-ipa` (not signed with an Apple ID) and `screenshots`.
+Every push that touches `ios/` runs the tests on GitHub Actions and produces `TimeLeft-ipa` (not signed with an Apple ID) and screenshots.
 
 On a Mac:
 

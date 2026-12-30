@@ -10,9 +10,13 @@ permissions:
   contents: read
 
 jobs:
+  # The two parts do not depend on each other, so they run at the same time.
   test:
     runs-on: macos-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { part: [TimeLeftTests, TimeLeftUITests] }
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4
@@ -29,12 +33,14 @@ jobs:
           echo "SIM=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
       - name: Test
-        run: xcodebuild test -project TimeLeft.xcodeproj -scheme TimeLeft -destination "id=$SIM" -derivedDataPath build/dd -resultBundlePath build/result.xcresult -quiet
-      - name: Screenshots
-        if: always()
+        run: xcodebuild test -only-testing:${{ matrix.part }} -project TimeLeft.xcodeproj -scheme TimeLeft -destination "id=$SIM" -derivedDataPath build/dd -resultBundlePath build/result.xcresult -quiet
+      - name: Home Screen screenshots
+        if: always() && matrix.part == 'TimeLeftUITests'
+        run: mkdir -p build/shots && xcrun xcresulttool export attachments --path build/result.xcresult --output-path build/shots/home
+      - name: Screenshots of every size
+        if: matrix.part == 'TimeLeftTests'
         run: |
           mkdir -p build/shots
-          xcrun xcresulttool export attachments --path build/result.xcresult --output-path build/shots/home || true
           xcrun simctl bootstatus "$SIM"
           xcrun simctl install "$SIM" build/dd/Build/Products/Debug-iphonesimulator/TimeLeft.app
           shot() { sleep "$2"; xcrun simctl io "$SIM" screenshot "build/shots/$1.png"; }
@@ -45,7 +51,7 @@ jobs:
           for page in times large; do open_app -gallery $page; shot gallery-$page-dark 5; done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: screenshots, path: ios/build/shots, if-no-files-found: ignore }
+        with: { name: "screenshots-${{ matrix.part }}", path: ios/build/shots, if-no-files-found: ignore }
 
   ipa:
     runs-on: macos-latest
