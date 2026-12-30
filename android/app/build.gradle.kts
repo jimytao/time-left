@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -6,6 +8,12 @@ plugins {
 
 // Every platform shares the version in the repository's VERSION file.
 val appVersion = providers.fileContents(rootProject.layout.projectDirectory.file("../VERSION")).asText.get().trim()
+
+// The release key stays out of the repository. Without it, release builds are unsigned.
+val signing = Properties().apply {
+    val file = File(System.getProperty("user.home"), ".timeleft-signing/signing.properties")
+    if (file.exists()) file.reader().use { load(it) }
+}
 
 android {
     namespace = "com.jimytao.timeleft"
@@ -20,8 +28,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    if (signing.containsKey("storeFile")) {
+        signingConfigs.create("release") {
+            storeFile = file(signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("storePassword")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("storePassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

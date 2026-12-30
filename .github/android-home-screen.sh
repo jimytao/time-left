@@ -17,3 +17,16 @@ adb exec-out screencap -p > shots/5-app-dark.png
 adb shell input keyevent KEYCODE_HOME; sleep 3
 adb exec-out screencap -p > shots/6-home-dark.png
 grep -q '^OK (' result.txt
+
+# The release build is optimised, so check that it starts and still draws the widget that is on the home screen.
+adb logcat -c
+adb install -r "$(find apks -name release-for-test.apk)"
+adb shell am start -W -n com.jimytao.timeleft/.MainActivity; sleep 3
+adb exec-out screencap -p > shots/7-release-app.png
+adb shell pidof com.jimytao.timeleft
+adb shell input keyevent KEYCODE_HOME; sleep 4
+on_screen() { adb shell uiautomator dump /sdcard/home.xml >/dev/null; adb shell cat /sdcard/home.xml | grep -qE 'text="(Until|Past) '; }
+on_screen || { adb shell input swipe 950 1200 100 1200; sleep 2; on_screen; }
+adb exec-out screencap -p > shots/8-release-home.png
+! adb logcat -d | grep -A8 'FATAL EXCEPTION'
+echo RELEASE BUILD OK
