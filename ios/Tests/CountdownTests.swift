@@ -70,13 +70,18 @@ final class CountdownTests: XCTestCase {
         XCTAssertEqual(day.hours(at: date("2026-06-10 23:45:00")).reduce(0, +), 0)
     }
 
-    func testOtherTimesComeNextFirstThenPast() {
+    func testOtherTimesAreHiddenOnceTheyHavePassed() {
         var settings = AppSettings()
         settings.extras = AppSettings.parseTimes("Breakfast 8:00, Gym 20:30, Lunch 12:30, Dinner 18:00")
         let others = settings.others(at: date("2026-06-10 17:00:00"), calendar: calendar)
-        XCTAssertEqual(others.map(\.name), ["Dinner", "Gym", "Lunch", "Breakfast"])
-        XCTAssertEqual(others.map(\.over), [false, false, true, true])
+        XCTAssertEqual(others.map(\.name), ["Dinner", "Gym"])
         XCTAssertEqual(others[0].remaining, 3600)
+
+        func names(_ now: String) -> [String] { settings.others(at: date(now), calendar: calendar).map(\.name) }
+        XCTAssertEqual(names("2026-06-10 17:59:59"), ["Dinner", "Gym"])
+        XCTAssertEqual(names("2026-06-10 18:00:00"), ["Gym"])
+        XCTAssertEqual(names("2026-06-10 23:59:59"), [])
+        XCTAssertEqual(names("2026-06-11 00:00:00"), ["Breakfast", "Lunch", "Dinner", "Gym"])
     }
 
     func testTimesTypedIntoAWidget() {

@@ -84,6 +84,7 @@ cd android && ./gradlew assembleDebug
 
 - The day starts at 0:00 and the bar shows how much of it is left.
 - After the target, the widget shows how far past it you are, until the next day starts.
+- Your other times disappear once they have passed, and return when the next day starts.
 - For a target of midnight, enter `00:00`. It counts to the end of the day.
 - For a target after midnight, such as 1:00, set "A new day starts at" to something like `06:00`.
 

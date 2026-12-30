@@ -33,6 +33,7 @@ final class HomeScreenWidgetTests: XCTestCase {
         expectOnHomeScreen("of the day left") // Only the large widget says this when there are other times.
         sleep(5)
         snap("home-large")
+        XCTAssertFalse(widget("Breakfast").exists, "A time that has passed is still shown")
 
         widget("bedtime").press(forDuration: 1)
         // Usually a menu opens. On a slow machine the touch lasts longer and starts editing the Home Screen

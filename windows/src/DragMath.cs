@@ -34,6 +34,14 @@ namespace TimeLeft
             return RECT.Of(edgeX < 0 ? from.Right - iw : from.Left, edgeY < 0 ? from.Bottom - ih : from.Top, iw, ih);
         }
 
+        /// <summary>Grows or shrinks. The edges nearest to the edge of the screen stay put.</summary>
+        public static RECT Scale(RECT r, double byWidth, double byHeight, RECT screen)
+        {
+            int w = (int)Math.Round(r.Width * byWidth), h = (int)Math.Round(r.Height * byHeight);
+            bool right = r.Left + r.Right > screen.Left + screen.Right, bottom = r.Top + r.Bottom > screen.Top + screen.Bottom;
+            return RECT.Of(right ? r.Right - w : r.Left, bottom ? r.Bottom - h : r.Top, w, h);
+        }
+
         /// <summary>Keeps the whole rectangle on screen.</summary>
         public static RECT Keep(RECT r, RECT screen)
         {

@@ -153,8 +153,7 @@ class CountdownWidget : AppWidgetProvider() {
         private fun otherRow(context: Context, layout: Int, other: OtherTime) = RemoteViews(context.packageName, layout).apply {
             setTextViewText(R.id.name, other.name)
             setTextViewText(R.id.value, other.text)
-            setTextColor(context, this, R.id.value, if (other.over) R.color.dim else numberColor(Countdown.urgency(other.remaining)))
-            if (layout != R.layout.other_block) setTextColor(context, this, R.id.name, if (other.over) R.color.dim else R.color.text)
+            setTextColor(context, this, R.id.value, numberColor(Countdown.urgency(other.remaining)))
             if (layout == R.layout.other_row_large) setTextViewText(R.id.clock, clock(context, other.at))
         }
 

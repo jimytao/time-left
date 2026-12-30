@@ -40,6 +40,9 @@ namespace TimeLeft
         [DataMember] public int Y;
         [DataMember] public int Width;
         [DataMember] public int Height;
+        // Size of the content that Width and Height were saved for, in WPF units. 0 in files from before 1.1.1.
+        [DataMember] public double ContentWidth;
+        [DataMember] public double ContentHeight;
 
         public AppSettings() { SetDefaults(); }
 

@@ -129,11 +129,10 @@ fun Summary(target: Target, extras: List<TimePoint>) {
     }
     val context = LocalContext.current
     for (other in othersAt(now, target.resetMinutes, extras)) {
-        val rowColor = if (other.over) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(other.name, Modifier.weight(1f), rowColor, maxLines = 1)
+            Text(other.name, Modifier.weight(1f), maxLines = 1)
             Hint(DateFormat.getTimeFormat(context).format(Date.from(other.at.toInstant())))
-            Text(other.text, color = rowColor, fontWeight = FontWeight.SemiBold)
+            Text(other.text, fontWeight = FontWeight.SemiBold)
         }
     }
 }

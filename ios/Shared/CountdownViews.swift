@@ -89,8 +89,8 @@ struct HourBlocks: View {
 }
 
 extension OtherTime {
-    var text: String { Countdown.text(remaining) + (over ? " ago" : "") }
-    var color: Color { over ? .secondary : Countdown.urgency(remaining).numberColor }
+    var text: String { Countdown.text(remaining) }
+    var color: Color { Countdown.urgency(remaining).numberColor }
 }
 
 /// "Dinner   2h 10m" on one line.
@@ -101,7 +101,7 @@ struct OtherRow: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(other.name).foregroundStyle(other.over ? .secondary : .primary).lineLimit(1)
+            Text(other.name).lineLimit(1)
             if showsClock { Text(other.target, style: .time).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
             Spacer(minLength: 2)
             Text(other.text).fontWeight(.semibold).monospacedDigit().foregroundStyle(other.color)

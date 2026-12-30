@@ -21,6 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen && xcodegen generate
+      # The widgets hide times that have passed, so the tests need a day that is still young.
+      - name: Make it nine in the morning
+        run: |
+          offset=$(( (9 - 10#$(date -u +%H) + 36) % 24 - 12 ))
+          zone=$(printf 'Etc/GMT%+d' $((-offset)))
+          test -f "/usr/share/zoneinfo/$zone"
+          sudo ln -sf "/var/db/timezone/zoneinfo/$zone" /etc/localtime
+          date; case $(date +%H) in 09|10) ;; *) exit 1 ;; esac
       - name: Pick a simulator
         run: |
           xcodebuild -version

@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
                             TextButton({ saveExtras(extras.filterIndexed { j, _ -> j != i }) }) { Text("Remove") }
                         }
                     }
-                    Hint("Shown under your target. Larger widgets have room for more of them.")
+                    Hint("Shown under your target. Larger widgets have room for more of them. Once a time has passed, it is hidden until the next day.")
                     TextButton({ saveExtras(extras + TimePoint()) }) { Text("Add a time") }
                 }
 

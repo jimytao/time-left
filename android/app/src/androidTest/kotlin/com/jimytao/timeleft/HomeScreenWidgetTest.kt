@@ -10,11 +10,14 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.time.LocalTime
 import java.util.regex.Pattern
 
 /** Adds the widget to a real home screen, the way a person would. */
@@ -47,8 +50,16 @@ class HomeScreenWidgetTest {
         snap("2-home")
 
         // The alarm must redraw the widget when the next minute starts, with the app in the background.
+        // By then a time that was one minute away has passed, and makes room for the next one.
         device.waitForIdle()
+        while (LocalTime.now().second > 30) Thread.sleep(500)
+        val settings = Settings(context)
+        settings.extras += TimePoint("Tea", LocalTime.now().let { it.hour * 60 + it.minute + 1 })
+        CountdownWidget.updateAll(context)
+        find(By.text("Tea"))
         Thread.sleep(63_000)
+        assertNull("A time that has passed is still shown", device.findObject(By.text("Tea")))
+        assertNotNull("The next time did not take its place", device.findObject(By.text("Dinner")))
         assertNotEquals("The widget did not move on after a minute", before, find(number).text)
 
         find(number).click()
@@ -73,7 +84,7 @@ class HomeScreenWidgetTest {
         InstrumentationRegistry.getInstrumentation().uiAutomation.adoptShellPermissionIdentity(android.Manifest.permission.BIND_APPWIDGET)
         ActivityScenario.launch(WidgetSheet::class.java).use { sheet ->
             for (count in listOf(0, 1, 2, 4)) {
-                settings.extras = names.take(count).map { TimePoint(it.first, it.second) }
+                settings.extras = listOf(TimePoint("Breakfast", 1)) + names.take(count).map { TimePoint(it.first, it.second) }
                 sheet.onActivity { it.showAll() }
                 Thread.sleep(2500)
                 snap("sizes-$count-others")
@@ -82,6 +93,7 @@ class HomeScreenWidgetTest {
                         val shown = names.count { (name, _) -> widget.texts().contains(name) }
                         val expected = when (size.second) { 160 -> if (size.first > 200) minOf(count, 5) else minOf(count, 1); 64 -> 0; else -> count }
                         assertEquals("$size with $count other times", expected, shown)
+                        assertFalse("A time that has passed is still shown", widget.texts().contains("Breakfast"))
                     }
                 }
             }

@@ -12,7 +12,6 @@ struct OtherTime: Identifiable, Equatable {
     var name: String
     var target: Date
     var remaining: TimeInterval
-    var over: Bool { remaining <= 0 }
 }
 
 struct AppSettings: Codable, Equatable {
@@ -25,13 +24,14 @@ struct AppSettings: Codable, Equatable {
         Countdown.day(at: now, resetMinutes: resetMinutes, targetMinutes: targetMinutes, calendar: calendar)
     }
 
-    /// What is coming next goes first, then what has passed, latest first. A widget shows as many as it has room for.
+    /// The other times still to come, next one first. One that has passed is gone until the next day starts.
     func others(at now: Date, calendar: Calendar = .current) -> [OtherTime] {
-        let all = extras.map { point in
+        extras.map { point in
             let day = Countdown.day(at: now, resetMinutes: resetMinutes, targetMinutes: point.minutes, calendar: calendar)
             return OtherTime(id: point.id, name: point.name, target: day.target, remaining: day.remaining(at: now))
         }
-        return all.filter { !$0.over }.sorted { $0.remaining < $1.remaining } + all.filter(\.over).sorted { $0.remaining > $1.remaining }
+        .filter { $0.remaining > 0 }
+        .sorted { $0.remaining < $1.remaining }
     }
 
     /// "Dinner 18:00, Gym 20:30", as typed into a widget's own settings.

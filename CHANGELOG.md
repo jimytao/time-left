@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org). All apps share one version number.
 
+## 1.1.1 - 2026-12-30
+
+- **All apps:** one of your other times disappears once it has passed, and returns when the next day starts. Before, it stayed and counted up ("1h 04m ago").
+- **Windows:** the widget gets shorter when a time disappears, so the text keeps its size.
+
 ## 1.1.0 - 2026-12-30
 
 - **iOS:** widgets now show the times you set in the app, including your other times. Before, they only showed their own target.

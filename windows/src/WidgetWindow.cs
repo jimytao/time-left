@@ -73,7 +73,14 @@ namespace TimeLeft
             timer.Tick += delegate { Tick(); };
             SizeChanged += delegate { UpdateCorners(); };
 
-            BuildContent();
+            if (settings.Width > 0 && settings.ContentHeight <= 0)
+            {
+                // Before 1.1.1 every enabled time had a row, also after it had passed.
+                BuildContent(settings.Extras.FindAll(delegate(TimePoint p) { return p.Enabled; }));
+                settings.ContentWidth = natural.Width;
+                settings.ContentHeight = natural.Height;
+            }
+            BuildContent(ComingTimes());
         }
 
         // ---------- Window setup and layer ----------
@@ -186,6 +193,7 @@ namespace TimeLeft
         {
             settings.X = r.Left; settings.Y = r.Top;
             settings.Width = r.Width; settings.Height = r.Height;
+            settings.ContentWidth = natural.Width; settings.ContentHeight = natural.Height;
             saveSoon();
         }
 
@@ -200,7 +208,16 @@ namespace TimeLeft
         public void PlaceFromSettings()
         {
             if (settings.Width <= 0 || settings.Height <= 0) { ResetPosition(); return; }
+            FollowContent();
             MoveTo(KeepOnScreen(RECT.Of(settings.X, settings.Y, settings.Width, settings.Height)));
+        }
+
+        /// <summary>The window grows and shrinks with its rows, so the text size stays the same.</summary>
+        void FollowContent()
+        {
+            if (Math.Abs(settings.ContentWidth - natural.Width) <= 0.5 && Math.Abs(settings.ContentHeight - natural.Height) <= 0.5) return;
+            RECT r = RECT.Of(settings.X, settings.Y, settings.Width, settings.Height);
+            Remember(DragMath.Scale(r, natural.Width / settings.ContentWidth, natural.Height / settings.ContentHeight, Native.MonitorOf(r).rcMonitor));
         }
 
         public void ResetPosition()
@@ -338,6 +355,7 @@ namespace TimeLeft
         {
             if (dragging) return;
             UpdateHover();
+            if (RowsAreOutdated()) ApplySettings();
             UpdateTime();
             ticks++;
             if (settings.OnTop ? ticks % 30 == 0 : ticks % 3 == 0) EnsureLayer();
@@ -355,7 +373,7 @@ namespace TimeLeft
             };
         }
 
-        void BuildContent()
+        void BuildContent(List<TimePoint> times)
         {
             panel = new StackPanel { Width = settings.ShowSeconds ? 270 : 210 };
             rows.Clear();
@@ -398,7 +416,7 @@ namespace TimeLeft
                 panel.Children.Add(track);
             }
 
-            foreach (TimePoint point in SortedExtras())
+            foreach (TimePoint point in times)
             {
                 var row = new DockPanel { Margin = new Thickness(0, 6, 0, 0) };
                 TextBlock left = MakeText(13.5, FontWeights.SemiBold), at = MakeText(12, FontWeights.Normal), name = MakeText(13.5, FontWeights.Normal);
@@ -424,10 +442,11 @@ namespace TimeLeft
             natural = padded.DesiredSize;
         }
 
-        List<TimePoint> SortedExtras()
+        /// <summary>The other times still to come today, next one first.</summary>
+        List<TimePoint> ComingTimes()
         {
-            List<TimePoint> list = settings.Extras.FindAll(delegate(TimePoint p) { return p.Enabled; });
             DateTime now = DateTime.Now;
+            List<TimePoint> list = settings.Extras.FindAll(delegate(TimePoint p) { return p.Enabled && Countdown.IsComing(now, settings.ResetMinutes, p.Minutes); });
             list.Sort(delegate(TimePoint a, TimePoint b)
             {
                 DateTime s, ta, tb;
@@ -438,21 +457,20 @@ namespace TimeLeft
             return list;
         }
 
-        /// <summary>Rebuilds after a settings change. The window follows added or removed rows so the text size stays the same.</summary>
+        /// <summary>True when a time has just passed, or a new day has brought it back.</summary>
+        bool RowsAreOutdated()
+        {
+            List<TimePoint> times = ComingTimes();
+            if (times.Count != rows.Count) return true;
+            foreach (KeyValuePair<TimePoint, TextBlock[]> row in rows) if (!times.Contains(row.Key)) return true;
+            return false;
+        }
+
+        /// <summary>Rebuilds after a settings change, or when the rows change by themselves.</summary>
         public void ApplySettings()
         {
-            Size before = natural;
-            BuildContent();
-            if (hwnd != IntPtr.Zero && (Math.Abs(before.Width - natural.Width) > 0.5 || Math.Abs(before.Height - natural.Height) > 0.5))
-            {
-                RECT r = Rect, m = Native.MonitorOf(r).rcMonitor;
-                int w = (int)Math.Round(r.Width * natural.Width / before.Width);
-                int h = (int)Math.Round(r.Height * natural.Height / before.Height);
-                bool right = r.Left + r.Right > m.Left + m.Right, bottom = r.Top + r.Bottom > m.Top + m.Bottom;
-                RECT next = KeepOnScreen(RECT.Of(right ? r.Right - w : r.Left, bottom ? r.Bottom - h : r.Top, w, h));
-                MoveTo(next);
-                Remember(next);
-            }
+            BuildContent(ComingTimes());
+            if (hwnd != IntPtr.Zero) PlaceFromSettings();
             ApplyMode();
         }
 
@@ -542,11 +560,9 @@ namespace TimeLeft
             {
                 Countdown.GetDay(now, settings.ResetMinutes, row.Key.Minutes, out start, out target);
                 TimeSpan rest = Countdown.Remaining(now, target);
-                bool past = rest <= TimeSpan.Zero;
-                row.Value[0].Text = Countdown.Text(rest, false) + (past ? " ago" : " left");
-                row.Value[0].Foreground = past ? dim : text;
+                row.Value[0].Text = Countdown.Text(rest, false) + " left";
+                row.Value[0].Foreground = row.Value[2].Foreground = text;
                 row.Value[1].Foreground = dim;
-                row.Value[2].Foreground = past ? dim : text;
             }
         }
     }

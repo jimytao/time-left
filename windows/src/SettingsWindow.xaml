@@ -162,7 +162,7 @@
           <StackPanel x:Name="ExtraList"/>
           <DockPanel Style="{StaticResource Row}">
             <Button x:Name="AddExtra" DockPanel.Dock="Right" Content="Add"/>
-            <TextBlock Style="{StaticResource Hint}" Text="Meals, leaving home, end of class. Shown under the main countdown."/>
+            <TextBlock Style="{StaticResource Hint}" Text="Meals, leaving home, end of class. Shown under the main countdown until they have passed, then again the next day."/>
           </DockPanel>
         </StackPanel>
       </Border>

@@ -44,6 +44,14 @@ static class CountdownTests
         Eq("1am target with 5am reset, after midnight", "30m 00s", Left("2026-06-11 00:30:00", "5:00", "1:00"));
         Eq("1am target with 5am reset, overtime", "-1h 00m 00s", Left("2026-06-11 02:00:00", "5:00", "1:00"));
 
+        DateTime day = DateTime.Parse("2026-06-10");
+        Eq("6pm is coming at 5:59pm", true, Countdown.IsComing(day.AddMinutes(1079), 0, 1080));
+        Eq("6pm has passed at 6pm", false, Countdown.IsComing(day.AddMinutes(1080), 0, 1080));
+        Eq("6pm has passed just before midnight", false, Countdown.IsComing(day.AddMinutes(1439), 0, 1080));
+        Eq("6pm is back at midnight", true, Countdown.IsComing(day.AddDays(1), 0, 1080));
+        Eq("1am with 5am reset is coming in the evening", true, Countdown.IsComing(day.AddHours(22), 300, 60));
+        Eq("1am with 5am reset has passed at 2am", false, Countdown.IsComing(day.AddHours(2), 300, 60));
+
         Eq("minutes only when seconds are off", "5h 03m", Countdown.Text(new TimeSpan(5, 3, 59), false));
         Eq("seconds appear in the last minute", "59s", Countdown.Text(new TimeSpan(0, 0, 59), false));
         Eq("no zero hours", "47m", Countdown.Text(new TimeSpan(0, 47, 10), false));
@@ -68,6 +76,12 @@ static class CountdownTests
         Eq("edge resize changes one side", "1000,500 400x250", Box(DragMath.Resize(box, 0, 1, 90, 50, 140, 44)));
         Eq("corner resize stops at minimum", "1000,500 140x70", Box(DragMath.Resize(box, 1, 1, -999, -999, 140, 44)));
         Eq("left edge stops at minimum", "1260,500 140x200", Box(DragMath.Resize(box, -1, 0, 999, 0, 140, 44)));
+        RECT top = RECT.Of(2285, 0, 595, 287), low = RECT.Of(100, 1500, 595, 287);
+        Eq("one row less, at the top", "2285,0 595x230", Box(DragMath.Scale(top, 1, 0.8, screen)));
+        Eq("one row less, at the bottom", "100,1557 595x230", Box(DragMath.Scale(low, 1, 0.8, screen)));
+        RECT later = top;
+        for (int i = 0; i < 365; i++) later = DragMath.Scale(DragMath.Scale(later, 1, 0.8137, screen), 1, 1 / 0.8137, screen);
+        Eq("no drift when a row leaves and returns daily", true, Math.Abs(later.Height - top.Height) <= 1 && later.Top == top.Top);
         Eq("dropped off screen comes back", "2480,1600 400x200", Box(DragMath.Keep(RECT.Of(2800, 1790, 400, 200), screen)));
 
         Console.WriteLine(failed == 0 ? "ALL PASSED" : failed + " FAILED");

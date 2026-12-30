@@ -68,10 +68,16 @@ class CountdownTest {
         assertEquals(0.0, day.hours(at("2026-06-10T23:45:00")).sum(), 0.0)
     }
 
-    @Test fun otherTimesComeNextFirstThenPast() {
+    @Test fun otherTimesAreHiddenOnceTheyHavePassed() {
         val points = listOf(TimePoint("Breakfast", 480), TimePoint("Gym", 1230), TimePoint("Lunch", 750), TimePoint("Dinner", 1080))
         val others = othersAt(at("2026-06-10T17:00:00"), 0, points)
-        assertEquals(listOf("Dinner", "Gym", "Lunch", "Breakfast"), others.map { it.name })
-        assertEquals(listOf("1h 00m", "3h 30m", "4h 30m ago", "9h 00m ago"), others.map { it.text })
+        assertEquals(listOf("Dinner", "Gym"), others.map { it.name })
+        assertEquals(listOf("1h 00m", "3h 30m"), others.map { it.text })
+
+        fun names(now: String) = othersAt(at(now), 0, points).map { it.name }
+        assertEquals(listOf("Dinner", "Gym"), names("2026-06-10T17:59:59"))
+        assertEquals(listOf("Gym"), names("2026-06-10T18:00:00"))
+        assertEquals(emptyList<String>(), names("2026-06-10T23:59:59"))
+        assertEquals(listOf("Breakfast", "Lunch", "Dinner", "Gym"), names("2026-06-11T00:00:00"))
     }
 }

@@ -12,7 +12,7 @@ struct Gallery: View {
         let now = Date.now, target = now.addingTimeInterval(left)
         let day = Countdown.Day(start: target.addingTimeInterval(-23.5 * 3600), target: target)
         let home = [.systemSmall, .systemMedium, .systemLarge].contains(family)
-        let samples: [(String, Double)] = [("Dinner", 0.4), ("Gym", 2.7), ("Read", 8.5), ("Lunch", -5.2), ("Breakfast", -10)]
+        let samples: [(String, Double)] = [("Dinner", 0.4), ("Gym", 2.7), ("Read", 8.5), ("Call home", 9.1), ("Pack", 9.4)]
         let others = samples.prefix(count).map { OtherTime(id: UUID(), name: $0.0, target: now + $0.1 * 3600, remaining: $0.1 * 3600) }
         return CountdownWidgetView(name: "bedtime", day: day, others: others, now: now, family: family)
             .padding(home ? 16 : 0)

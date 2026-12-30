@@ -32,6 +32,14 @@ namespace TimeLeft
             return target.ToUniversalTime() - now.ToUniversalTime();
         }
 
+        /// <summary>False once a time has passed, until the next day starts.</summary>
+        public static bool IsComing(DateTime now, int resetMinutes, int minutes)
+        {
+            DateTime start, target;
+            GetDay(now, resetMinutes, minutes, out start, out target);
+            return Remaining(now, target) > TimeSpan.Zero;
+        }
+
         /// <summary>Share of the day that is left, 0 to 1.</summary>
         public static double Fraction(DateTime now, DateTime start, DateTime target)
         {

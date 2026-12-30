@@ -47,7 +47,7 @@ struct ContentView: View {
                     }
                 }
 
-                Section("Other times") {
+                Section {
                     ForEach($store.settings.extras) { $point in
                         HStack {
                             TextField("Name", text: $point.name)
@@ -56,6 +56,10 @@ struct ContentView: View {
                     }
                     .onDelete { store.settings.extras.remove(atOffsets: $0) }
                     Button("Add a time") { store.settings.extras.append(TimePoint()) }
+                } header: {
+                    Text("Other times")
+                } footer: {
+                    Text("Once a time has passed, it is hidden until the next day.")
                 }
 
                 Section {} footer: { Text("Time Left \(Self.version)").frame(maxWidth: .infinity) }

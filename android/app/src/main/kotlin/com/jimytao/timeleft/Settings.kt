@@ -21,18 +21,14 @@ data class TimePoint(val name: String = "Dinner", val minutes: Int = 18 * 60)
 
 /** One of the smaller times under the main target. */
 data class OtherTime(val name: String, val at: ZonedDateTime, val remaining: Duration) {
-    val over get() = remaining <= Duration.ZERO
-    val text get() = Countdown.text(remaining) + if (over) " ago" else ""
+    val text get() = Countdown.text(remaining)
 }
 
-/** What is coming next goes first, then what has passed, latest first. A widget shows as many as it has room for. */
-fun othersAt(now: ZonedDateTime, resetMinutes: Int, points: List<TimePoint>): List<OtherTime> {
-    val (past, coming) = points.map {
-        val day = Countdown.day(now, resetMinutes, it.minutes)
-        OtherTime(it.name, day.target, day.remaining(now))
-    }.partition { it.over }
-    return coming.sortedBy { it.remaining } + past.sortedByDescending { it.remaining }
-}
+/** The other times still to come, next one first. One that has passed is gone until the next day starts. */
+fun othersAt(now: ZonedDateTime, resetMinutes: Int, points: List<TimePoint>): List<OtherTime> = points.map {
+    val day = Countdown.day(now, resetMinutes, it.minutes)
+    OtherTime(it.name, day.target, day.remaining(now))
+}.filter { it.remaining > Duration.ZERO }.sortedBy { it.remaining }
 
 /** Widgets follow the app's target until they are given one of their own. */
 class Settings(context: Context) {

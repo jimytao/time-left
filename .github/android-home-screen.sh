@@ -2,6 +2,7 @@
 # Runs the home screen test directly, because Gradle would uninstall the app and its screenshots afterwards.
 set -e
 files=/sdcard/Android/data/com.jimytao.timeleft/files
+case $(adb shell date +%H | tr -d '\r') in 09|10) ;; *) adb shell date; echo "It should be nine in the morning"; exit 1 ;; esac
 adb install -r "$(find apks -name 'app-debug.apk')"
 adb install -r "$(find apks -name '*androidTest.apk')"
 # A fresh emulator is busy for a while, and its launcher may hang in that time.
