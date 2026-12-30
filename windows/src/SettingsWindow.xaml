@@ -244,12 +244,14 @@
       <Border Style="{StaticResource Card}">
         <StackPanel>
           <CheckBox x:Name="AutoStart" Style="{StaticResource Switch}" Content="Start with Windows"/>
+          <CheckBox x:Name="StartMenu" Style="{StaticResource Switch}" Content="Show in the Start menu"/>
           <DockPanel Style="{StaticResource Row}">
             <Button x:Name="Quit" DockPanel.Dock="Right" Content="Quit"/>
             <TextBlock Text="Close the countdown"/>
           </DockPanel>
         </StackPanel>
       </Border>
+      <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" HorizontalAlignment="Center" Margin="0,16,0,0"/>
     </StackPanel>
   </ScrollViewer>
 </Window>

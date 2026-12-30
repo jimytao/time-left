@@ -10,7 +10,6 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Time Left")]
 [assembly: AssemblyProduct("Time Left")]
-[assembly: AssemblyVersion("1.0.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace TimeLeft
@@ -59,7 +58,7 @@ namespace TimeLeft
             widget = new WidgetWindow(Settings, SaveSoon, OpenSettings, ToggleLock);
             widget.Show();
             CreateTray();
-            RefreshAutoStartPath();
+            RefreshPaths();
 
             SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
             SystemEvents.TimeChanged += OnTimeChanged;
@@ -136,6 +135,9 @@ namespace TimeLeft
             settingsWindow.Activate();
         }
 
+        /// <summary>From the VERSION file, compiled in by build.ps1.</summary>
+        public static string Version { get { return Assembly.GetExecutingAssembly().GetName().Version.ToString(3); } }
+
         // ---------- Start with Windows ----------
 
         static string RunCommand { get { return "\"" + Assembly.GetExecutingAssembly().Location + "\""; } }
@@ -156,8 +158,37 @@ namespace TimeLeft
             }
         }
 
-        /// <summary>Points the startup entry at the new place if the folder was moved.</summary>
-        static void RefreshAutoStartPath() { if (AutoStart) AutoStart = true; }
+        // ---------- Start menu ----------
+
+        static string ShortcutPath
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Time Left.lnk"); }
+        }
+
+        public static bool InStartMenu
+        {
+            get { return File.Exists(ShortcutPath); }
+            set
+            {
+                if (!value) { File.Delete(ShortcutPath); return; }
+                string exe = Assembly.GetExecutingAssembly().Location;
+                Type type = Type.GetTypeFromProgID("WScript.Shell");
+                object shell = Activator.CreateInstance(type);
+                object link = type.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { ShortcutPath });
+                Type linkType = link.GetType();
+                linkType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, link, new object[] { exe });
+                linkType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, link, new object[] { Path.GetDirectoryName(exe) });
+                linkType.InvokeMember("Description", BindingFlags.SetProperty, null, link, new object[] { "How much of your day is left" });
+                linkType.InvokeMember("Save", BindingFlags.InvokeMethod, null, link, null);
+            }
+        }
+
+        /// <summary>Points the startup entry and shortcut at the new place if the folder was moved.</summary>
+        static void RefreshPaths()
+        {
+            if (AutoStart) AutoStart = true;
+            if (InStartMenu) InStartMenu = true;
+        }
 
         // ---------- Tray icon ----------
 

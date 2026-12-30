@@ -14,10 +14,16 @@ $result = $LASTEXITCODE
 Remove-Item $out
 if ($result) { throw 'Tests failed' }
 
+$version = (Get-Content (Join-Path (Split-Path $root) 'VERSION')).Trim()
+$info = Join-Path $env:TEMP 'TimeLeftVersion.cs'
+Set-Content $info "[assembly: System.Reflection.AssemblyVersion(`"$version.0`")]"
+
 $refs = @("$fw\WPF\PresentationFramework.dll", "$fw\WPF\PresentationCore.dll", "$fw\WPF\WindowsBase.dll", "$fw\System.Xaml.dll",
           "$fw\System.Runtime.Serialization.dll", "$fw\System.Xml.dll", "$fw\System.Windows.Forms.dll", "$fw\System.Drawing.dll") | ForEach-Object { "/reference:$_" }
 $sources = Get-ChildItem "$root\src\*.cs" | ForEach-Object { $_.FullName }
 & $csc /nologo /codepage:65001 /utf8output /optimize+ /platform:x64 /target:winexe "/out:$exe" `
-    "/win32manifest:$root\src\app.manifest" "/win32icon:$root\src\app.ico" "/resource:$root\src\SettingsWindow.xaml,SettingsWindow.xaml" $refs $sources
-if ($LASTEXITCODE) { throw 'Build failed (quit the running app first)' }
-Write-Host "Built $exe"
+    "/win32manifest:$root\src\app.manifest" "/win32icon:$root\src\app.ico" "/resource:$root\src\SettingsWindow.xaml,SettingsWindow.xaml" $refs $sources $info
+$result = $LASTEXITCODE
+Remove-Item $info
+if ($result) { throw 'Build failed (quit the running app first)' }
+Write-Host "Built $exe $version"

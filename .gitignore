@@ -8,3 +8,6 @@
 /settings.json
 /settings.json.*
 /error.log
+
+# Private development log
+/DEVLOG.md

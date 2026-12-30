@@ -3,7 +3,7 @@ name: iOS
 on:
   push:
     branches: [main]
-    paths: ["ios/**", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "VERSION", ".github/workflows/ios.yml"]
   workflow_dispatch:
 
 permissions:
@@ -60,6 +60,7 @@ jobs:
           mkdir -p build/Payload
           cp -R build/dd/Build/Products/Release-iphoneos/TimeLeft.app build/Payload/
           test -d build/Payload/TimeLeft.app/PlugIns/TimeLeftWidget.appex
+          test "$(plutil -extract CFBundleShortVersionString raw build/Payload/TimeLeft.app/Info.plist)" = "$(cat ../VERSION)"
           cd build && zip -qry TimeLeft.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: TimeLeft-ipa, path: ios/build/TimeLeft.ipa }

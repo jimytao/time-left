@@ -3,6 +3,8 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var store: Store
 
+    private static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+
     var body: some View {
         NavigationStack {
             Form {
@@ -43,6 +45,8 @@ struct ContentView: View {
                     .onDelete { store.settings.extras.remove(atOffsets: $0) }
                     Button("Add a time") { store.settings.extras.append(TimePoint()) }
                 }
+
+                Section {} footer: { Text("Time Left \(Self.version)").frame(maxWidth: .infinity) }
             }
             .navigationTitle("Time Left")
             .navigationBarTitleDisplayMode(.inline)

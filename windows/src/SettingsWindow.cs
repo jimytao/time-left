@@ -40,6 +40,7 @@ namespace TimeLeft
             WireSwitch("Locked", delegate(bool v) { s.Locked = v; });
             WireSwitch("FadeOnHover", delegate(bool v) { s.FadeOnHover = v; });
             WireSwitch("AutoStart", delegate(bool v) { App.AutoStart = v; });
+            WireSwitch("StartMenu", delegate(bool v) { App.InStartMenu = v; });
 
             Find<RadioButton>("LayerTop").Checked += delegate { Set(delegate { s.OnTop = true; }); };
             Find<RadioButton>("LayerBottom").Checked += delegate { Set(delegate { s.OnTop = false; }); };
@@ -58,6 +59,7 @@ namespace TimeLeft
             Find<Button>("ResetPosition").Click += delegate { app.ResetPosition(); };
             Find<Button>("Quit").Click += delegate { app.Shutdown(); };
 
+            Find<TextBlock>("VersionText").Text = "Time Left " + App.Version;
             LoadValues();
         }
 
@@ -122,6 +124,7 @@ namespace TimeLeft
             Find<CheckBox>("Locked").IsChecked = s.Locked;
             Find<CheckBox>("FadeOnHover").IsChecked = s.FadeOnHover;
             Find<CheckBox>("AutoStart").IsChecked = App.AutoStart;
+            Find<CheckBox>("StartMenu").IsChecked = App.InStartMenu;
             Find<RadioButton>(s.OnTop ? "LayerTop" : "LayerBottom").IsChecked = true;
             Find<RadioButton>(s.LightTheme ? "ThemeLight" : "ThemeDark").IsChecked = true;
             Find<Slider>("BackgroundOpacity").Value = s.BackgroundOpacity;
