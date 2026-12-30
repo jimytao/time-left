@@ -43,7 +43,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       # The widget hides times that have passed, so the test needs a day that is still young.
-      - name: Make it nine in the morning
+      - name: Find where it is nine in the morning
         run: |
           offset=$(( (9 - 10#$(date -u +%H) + 36) % 24 - 12 ))
           echo "ZONE=$(printf 'Etc/GMT%+d' $((-offset)))" >> "$GITHUB_ENV"
@@ -53,7 +53,7 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -timezone ${{ env.ZONE }}
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash .github/android-home-screen.sh
       - uses: actions/upload-artifact@v4
         if: always()

@@ -2,7 +2,14 @@
 # Runs the home screen test directly, because Gradle would uninstall the app and its screenshots afterwards.
 set -e
 files=/sdcard/Android/data/com.jimytao.timeleft/files
-case $(adb shell date +%H | tr -d '\r') in 09|10) ;; *) adb shell date; echo "It should be nine in the morning"; exit 1 ;; esac
+# ZONE is where it is nine in the morning now.
+adb shell settings put global auto_time_zone 0
+is_morning() { sleep 2; adb shell date; case $(adb shell date +%H | tr -d '\r') in 09|10) ;; *) return 1 ;; esac; }
+adb shell cmd alarm set-timezone "$ZONE" || true
+if ! is_morning; then
+  adb root; adb wait-for-device; adb shell cmd alarm set-timezone "$ZONE"; adb unroot; adb wait-for-device
+  is_morning
+fi
 adb install -r "$(find apks -name 'app-debug.apk')"
 adb install -r "$(find apks -name '*androidTest.apk')"
 # A fresh emulator is busy for a while, and its launcher may hang in that time.
