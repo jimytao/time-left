@@ -2,12 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org). All apps share one version number.
 
-## 1.1.0 - Unreleased
+## 1.1.0 - 2026-12-30
 
 - **iOS:** widgets now show the times you set in the app, including your other times. Before, they only showed their own target.
 - **iOS:** new large widget, and new layouts for small and medium that show more than one time.
 - **iOS:** a widget you gave its own target in 1.0.0 now follows the app. To change that back, turn off "Same times as the app" in Edit Widget.
-- **Android:** first version, with a resizable home screen widget.
+- **Android:** first version, with a home screen widget that shows more of your times the larger you make it.
+- **Windows:** no changes, only the version number.
 
 ## 1.0.0 - 2026-12-30
 

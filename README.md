@@ -33,7 +33,7 @@ powershell -ExecutionPolicy Bypass -File windows\build.ps1
 
 ## iOS
 
-<img src="docs/ios.png" width="280" alt="Small and medium Time Left widgets on an iPhone Home Screen">
+<img src="docs/ios.png" width="280" alt="Large and medium Time Left widgets on an iPhone Home Screen, each with four other times">
 
 Home Screen widgets in three sizes, plus round, rectangular and one-line widgets for the Lock Screen. Requires iOS 17.
 
@@ -67,6 +67,8 @@ cd ios && xcodegen generate && open TimeLeft.xcodeproj
 <img src="docs/android.png" width="280" alt="Time Left widgets on Android in three sizes">
 
 A home screen widget you can resize freely, and an app to set your times. Requires Android 8.
+
+Download `TimeLeft.apk` from the [latest release](https://github.com/jimytao/time-left/releases/latest) and open it on the phone. Android asks you to allow installs from the app you opened it with.
 
 Open the app and tap "Add the widget", or touch and hold an empty spot on the home screen and choose Widgets. Touch and hold the widget to resize it: the larger it is, the more of your times it shows. Tap it to give it a target of its own, or to show seconds.
 
