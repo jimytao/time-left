@@ -2,9 +2,6 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var store: Store
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var live = false
-    @State private var problem: String?
 
     var body: some View {
         NavigationStack {
@@ -12,12 +9,13 @@ struct ContentView: View {
                 Section { TimelineView(.periodic(from: .now, by: 1)) { summary(at: $0.date) } }
 
                 Section {
-                    Toggle("Dynamic Island and Lock Screen", isOn: Binding(get: { live }, set: setLive))
-                    if let problem { Text(problem).font(.footnote).foregroundStyle(.red) }
+                    Label("Touch and hold an empty spot on the Home Screen", systemImage: "1.circle")
+                    Label("Tap Edit, then Add Widget, and search for Time Left", systemImage: "2.circle")
+                    Label("To change its target, touch and hold the widget and choose Edit Widget", systemImage: "3.circle")
                 } header: {
-                    Text("While you use other apps")
+                    Text("Put it on your Home Screen")
                 } footer: {
-                    Text("iOS ends this after 8 hours. To start it automatically, open Shortcuts, make an automation for when a video app opens, and add Show Countdown.")
+                    Text("Each widget has its own target, so you can add one for bedtime and another for dinner. The settings below are for this app only.")
                 }
 
                 Section {
@@ -45,21 +43,9 @@ struct ContentView: View {
                     .onDelete { store.settings.extras.remove(atOffsets: $0) }
                     Button("Add a time") { store.settings.extras.append(TimePoint()) }
                 }
-
-                Section("Widgets") {
-                    Text("Touch and hold the Home Screen or Lock Screen to add a Time Left widget. Widgets have their own target: touch and hold one, then choose Edit Widget.")
-                        .font(.subheadline).foregroundStyle(.secondary)
-                }
             }
             .navigationTitle("Time Left")
             .navigationBarTitleDisplayMode(.inline)
-        }
-        .onChange(of: scenePhase, initial: true) { if scenePhase == .active { live = LiveCountdown.isRunning } }
-        .onChange(of: store.settings) { if live { setLive(true) } }
-        .task {
-            #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-live") { setLive(true) }
-            #endif
         }
     }
 
@@ -85,18 +71,6 @@ struct ContentView: View {
 
     private var targetIsAfterMidnight: Bool {
         store.settings.targetMinutes > store.settings.resetMinutes && store.settings.targetMinutes <= 6 * 60
-    }
-
-    private func setLive(_ on: Bool) {
-        live = on
-        problem = nil
-        Task { @MainActor in
-            if !on { await LiveCountdown.stop(); return }
-            do { try await LiveCountdown.start(store.settings) } catch {
-                live = false
-                problem = "Could not start. Check that Live Activities are allowed in Settings > Apps > Time Left."
-            }
-        }
     }
 
     /// Settings store minutes since midnight; DatePicker wants a Date.

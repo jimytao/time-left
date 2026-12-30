@@ -24,9 +24,8 @@ targets:
         CFBundleDisplayName: Time Left
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSSupportsLiveActivities: true
     scheme:
-      testTargets: [TimeLeftTests]
+      testTargets: [TimeLeftTests, TimeLeftUITests]
   TimeLeftWidget:
     type: app-extension
     platform: iOS
@@ -47,4 +46,14 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jimytao.timeleft.tests
+        GENERATE_INFOPLIST_FILE: YES
+  TimeLeftUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: TimeLeft
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jimytao.timeleft.uitests
         GENERATE_INFOPLIST_FILE: YES

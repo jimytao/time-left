@@ -22,15 +22,19 @@ jobs:
           xcodebuild -version
           id=$(xcrun simctl list devices available -j | python3 -c "
           import json, sys
-          phones = [d for r, ds in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in ds if 'Pro' in d['name'] and 'iPhone' in d['name']]
-          print(phones[-1]['udid'])")
+          phones = [d for r, ds in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in ds if d['name'].startswith('iPhone')]
+          no_island = [d for d in phones if d['name'].endswith('e')]
+          print((no_island or phones)[-1]['udid'])")
+          xcrun simctl list devices | grep "$id"
           echo "SIM=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
       - name: Test
-        run: xcodebuild test -project TimeLeft.xcodeproj -scheme TimeLeft -destination "id=$SIM" -derivedDataPath build/dd -quiet
+        run: xcodebuild test -project TimeLeft.xcodeproj -scheme TimeLeft -destination "id=$SIM" -derivedDataPath build/dd -resultBundlePath build/result.xcresult -quiet
       - name: Screenshots
+        if: always()
         run: |
           mkdir -p build/shots
+          xcrun xcresulttool export attachments --path build/result.xcresult --output-path build/shots/home || true
           xcrun simctl bootstatus "$SIM"
           xcrun simctl install "$SIM" build/dd/Build/Products/Debug-iphonesimulator/TimeLeft.app
           shot() { sleep "$2"; xcrun simctl io "$SIM" screenshot "build/shots/$1.png"; }
@@ -38,8 +42,6 @@ jobs:
           open_app; shot app 8
           open_app -gallery; shot gallery 5
           xcrun simctl ui "$SIM" appearance dark; shot gallery-dark 3
-          open_app -live; shot app-live 5
-          xcrun simctl launch "$SIM" com.apple.mobilesafari; shot dynamic-island 8
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: ios/build/shots, if-no-files-found: ignore }

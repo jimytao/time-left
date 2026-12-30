@@ -1,4 +1,3 @@
-import ActivityKit
 import AppIntents
 import SwiftUI
 import WidgetKit
@@ -7,7 +6,6 @@ import WidgetKit
 struct TimeLeftWidgets: WidgetBundle {
     var body: some Widget {
         CountdownWidget()
-        CountdownLiveActivity()
     }
 }
 
@@ -74,94 +72,5 @@ private struct EntryView: View {
     var body: some View {
         CountdownWidgetView(name: entry.name, day: entry.day, now: entry.date, family: family)
             .containerBackground(.background, for: .widget)
-    }
-}
-
-struct CountdownLiveActivity: Widget {
-    var body: some WidgetConfiguration {
-        ActivityConfiguration(for: CountdownAttributes.self) { context in
-            let state = context.state, over = state.over || context.isStale
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(Countdown.label(state.name, over: over)).foregroundStyle(.secondary)
-                    Spacer()
-                    LiveTimer(state: state, over: over).font(.system(size: 34, weight: .semibold, design: .rounded))
-                }
-                LiveBar(state: state, over: over)
-            }
-            .padding(16)
-        } dynamicIsland: { context in
-            let state = context.state, over = state.over || context.isStale
-            return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    Text(Countdown.label(state.name, over: over)).foregroundStyle(.secondary).padding(.leading, 6)
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    LiveTimer(state: state, over: over).font(.title2.weight(.semibold)).padding(.trailing, 6)
-                }
-                DynamicIslandExpandedRegion(.bottom) {
-                    LiveBar(state: state, over: over).padding(.horizontal, 6)
-                }
-            } compactLeading: {
-                LiveRing(state: state, over: over)
-            } compactTrailing: {
-                LiveTimer(state: state, over: over).font(.caption.weight(.semibold)).frame(maxWidth: 58)
-            } minimal: {
-                LiveRing(state: state, over: over)
-            }
-        }
-    }
-}
-
-private func stateColor(_ over: Bool) -> Color { (over ? Countdown.Urgency.urgent : .calm).color }
-
-/// The system keeps this running, so it stays exact without any updates from the app.
-private struct LiveTimer: View {
-    var state: CountdownAttributes.ContentState
-    var over: Bool
-
-    var body: some View {
-        Group {
-            if over {
-                Text(timerInterval: state.target...state.target.addingTimeInterval(24 * 3600), countsDown: false)
-            } else {
-                Text(timerInterval: state.start...state.target, countsDown: true)
-            }
-        }
-        .monospacedDigit()
-        .multilineTextAlignment(.trailing)
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .foregroundStyle(over ? stateColor(true) : .primary)
-    }
-}
-
-private struct LiveBar: View {
-    var state: CountdownAttributes.ContentState
-    var over: Bool
-
-    var body: some View {
-        if over {
-            DayBar(fraction: 0, color: stateColor(true))
-        } else {
-            ProgressView(timerInterval: state.start...state.target, countsDown: true, label: { EmptyView() }, currentValueLabel: { EmptyView() })
-                .tint(stateColor(false))
-        }
-    }
-}
-
-private struct LiveRing: View {
-    var state: CountdownAttributes.ContentState
-    var over: Bool
-
-    var body: some View {
-        if over {
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(stateColor(true))
-        } else {
-            ProgressView(timerInterval: state.start...state.target, countsDown: true, label: { EmptyView() }, currentValueLabel: { EmptyView() })
-                .progressViewStyle(.circular)
-                .tint(stateColor(false))
-                .frame(width: 20, height: 20)
-        }
     }
 }

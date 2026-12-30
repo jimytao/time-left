@@ -26,16 +26,11 @@ powershell -ExecutionPolicy Bypass -File windows\build.ps1
 
 ## iOS
 
-Requires iOS 17. The countdown can appear in four places:
+A Home Screen widget, small or medium, plus round, rectangular and one-line widgets for the Lock Screen. Requires iOS 17.
 
-- **App:** the full countdown, plus as many other times as you like.
-- **Dynamic Island and Lock Screen (Live Activity):** stays visible while you use other apps. Turn it on in the app. iOS ends it after 8 hours; turning it on again restarts it.
-- **Home Screen widget:** small and medium.
-- **Lock Screen widget:** circular, rectangular and inline.
+Touch and hold an empty spot on the Home Screen, tap Edit, then Add Widget, and search for Time Left.
 
-To show the countdown whenever you open a video app, create an automation in Shortcuts: App > choose the app > Is Opened > Run Immediately, then add **Show Countdown**.
-
-Widgets have their own target. Touch and hold a widget and choose Edit Widget to change it. This needs no App Group, so it also works with a free Apple ID, and two widgets can count to two different times.
+Each widget has its own target: touch and hold it and choose Edit Widget. This needs no App Group, so it also works with a free Apple ID, and two widgets can count to two different times. The app itself shows the full countdown with seconds and any other times you add.
 
 ### Build
 
