@@ -61,4 +61,37 @@ final class CountdownTests: XCTestCase {
         let dates = Countdown.refreshDates(from: date("2026-06-10 14:00:20"), count: 3, calendar: calendar)
         XCTAssertEqual(dates, [date("2026-06-10 14:00:20"), date("2026-06-10 14:01:01"), date("2026-06-10 14:02:01")])
     }
+
+    func testHoursLeft() {
+        let day = Countdown.day(at: date("2026-06-10 20:15:00"), resetMinutes: 0, targetMinutes: 1410, calendar: calendar)
+        let hours = day.hours(at: date("2026-06-10 20:15:00"))
+        XCTAssertEqual(hours.count, 24)
+        XCTAssertEqual(hours.suffix(5), [0, 0.25, 1, 1, 1])
+        XCTAssertEqual(day.hours(at: date("2026-06-10 23:45:00")).reduce(0, +), 0)
+    }
+
+    func testOtherTimesComeNextFirstThenPast() {
+        var settings = AppSettings()
+        settings.extras = AppSettings.parseTimes("Breakfast 8:00, Gym 20:30, Lunch 12:30, Dinner 18:00")
+        let others = settings.others(at: date("2026-06-10 17:00:00"), calendar: calendar)
+        XCTAssertEqual(others.map(\.name), ["Dinner", "Gym", "Lunch", "Breakfast"])
+        XCTAssertEqual(others.map(\.over), [false, false, true, true])
+        XCTAssertEqual(others[0].remaining, 3600)
+    }
+
+    func testTimesTypedIntoAWidget() {
+        let times = AppSettings.parseTimes("Dinner 18:00, Night walk 21:05;Tea 25:00, nothing, 7:30")
+        XCTAssertEqual(times.map(\.name), ["Dinner", "Night walk", "7:30"])
+        XCTAssertEqual(times.map(\.minutes), [1080, 1265, 450])
+        XCTAssertEqual(AppSettings.timesText(Array(times.prefix(2))), "Dinner 18:00, Night walk 21:05")
+        XCTAssertEqual(AppSettings.parseTimes(""), [])
+    }
+
+    func testGroupNameFromProfile() {
+        let plist = "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>Entitlements</key><dict><key>com.apple.security.application-groups</key>"
+            + "<array><string>group.com.jimytao.timeleft.ABCDE12345</string></array></dict></dict></plist>"
+        let profile = Data([0x30, 0x82, 0xFF]) + Data(plist.utf8) + Data([0x00, 0xFE])
+        XCTAssertEqual(SharedStorage.groups(inProfile: profile), ["group.com.jimytao.timeleft.ABCDE12345"])
+        XCTAssertEqual(SharedStorage.groups(inProfile: Data([1, 2, 3])), [])
+    }
 }

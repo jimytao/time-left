@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var store: Store
+    @Environment(\.scenePhase) private var scenePhase
 
     private static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
 
@@ -13,11 +14,22 @@ struct ContentView: View {
                 Section {
                     Label("Touch and hold an empty spot on the Home Screen", systemImage: "1.circle")
                     Label("Tap Edit, then Add Widget, and search for Time Left", systemImage: "2.circle")
-                    Label("To change its target, touch and hold the widget and choose Edit Widget", systemImage: "3.circle")
+                    Label("Swipe to pick small, medium or large. Larger widgets show more of your times", systemImage: "3.circle")
                 } header: {
                     Text("Put it on your Home Screen")
                 } footer: {
-                    Text("Each widget has its own target, so you can add one for bedtime and another for dinner. The settings below are for this app only.")
+                    if store.widgetsFollowApp {
+                        Text("Widgets show the times below. To give one its own, touch and hold it and choose Edit Widget.")
+                    }
+                }
+
+                if !store.widgetsFollowApp {
+                    Section {
+                        Button("Copy my other times") { UIPasteboard.general.string = AppSettings.timesText(store.settings.extras) }
+                            .disabled(store.settings.extras.isEmpty)
+                    } footer: {
+                        Text("The tool that installed this app did not let it share data with its widgets. Touch and hold the widget, choose Edit Widget, turn off Same times as the app, and paste your times into Other times.")
+                    }
                 }
 
                 Section {
@@ -50,6 +62,7 @@ struct ContentView: View {
             }
             .navigationTitle("Time Left")
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: scenePhase) { _, phase in if phase != .active { store.updateWidgets() } }
         }
     }
 
@@ -59,16 +72,7 @@ struct ContentView: View {
             Text(Countdown.label(store.settings.name, over: left <= 0)).foregroundStyle(.secondary)
             BigTime(interval: left, seconds: true, size: 54).foregroundStyle(urgency.numberColor)
             DayBar(fraction: day.fraction(at: now), color: urgency.color, height: 8)
-            ForEach(store.settings.extras) { point in
-                let rest = store.settings.day(at: now, minutes: point.minutes).remaining(at: now)
-                HStack {
-                    Text(point.name)
-                    Spacer()
-                    Text(Countdown.text(rest) + (rest <= 0 ? " ago" : " left")).fontWeight(.semibold).monospacedDigit()
-                }
-                .foregroundStyle(rest <= 0 ? .secondary : .primary)
-                .padding(.top, 4)
-            }
+            ForEach(store.settings.others(at: now)) { OtherRow(other: $0, font: .body, showsClock: true).padding(.top, 4) }
         }
         .padding(.vertical, 8)
     }

@@ -7,7 +7,7 @@ struct TimeLeftApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-gallery") { Gallery() } else { ContentView(store: store) }
+            if let page = UserDefaults.standard.string(forKey: "gallery") { Gallery(page: page) } else { ContentView(store: store) }
             #else
             ContentView(store: store)
             #endif

@@ -6,32 +6,65 @@ final class HomeScreenWidgetTests: XCTestCase {
 
     override func setUp() { continueAfterFailure = false }
 
-    func testAddAndEditWidgets() {
-        XCUIApplication().launch() // Registers the widget with the system.
+    func testWidgetsShowTheAppsTimes() {
+        // Add a second time by hand, as a person would.
+        let app = XCUIApplication()
+        app.launch()
+        let add = app.buttons["Add a time"]
+        for _ in 0..<4 where !(add.exists && add.isHittable) { app.swipeUp() }
+        tap(add)
+        snap("app-with-dinner")
         XCUIDevice.shared.press(.home)
         sleep(2)
         addWidget(page: 0)
-        addWidget(page: 1)
-        snap("home-screen")
+        expectOnHomeScreen("bedtime")
+        expectOnHomeScreen("Dinner")
+        snap("home-small")
 
-        let widget = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Until bedtime' OR label CONTAINS 'Past bedtime'")).firstMatch
-        XCTAssertTrue(widget.waitForExistence(timeout: 10), home.debugDescription)
-        widget.press(forDuration: 1.5)
+        // Changing the app must also change a widget that is already there.
+        app.launchArguments = ["-demo"]
+        app.launch()
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        addWidget(page: 1)
+        expectOnHomeScreen("Gym")
+        snap("home-medium")
+        addWidget(page: 2)
+        expectOnHomeScreen("Lunch")
+        snap("home-large")
+
+        widget("bedtime").press(forDuration: 1.5)
         tap(home.buttons["Edit Widget"])
         sleep(2)
         snap("edit-widget")
+        tap(home.switches.firstMatch)
+        sleep(1)
+        snap("edit-widget-own-times")
     }
 
-    /// The widget gallery shows small first, then medium.
+    private func widget(_ text: String) -> XCUIElement {
+        home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    private func expectOnHomeScreen(_ text: String, line: UInt = #line) {
+        if !widget(text).waitForExistence(timeout: 20) {
+            snap("no-\(text)")
+            XCTFail("\(text) is not on the Home Screen\n\(home.debugDescription)", line: line)
+        }
+    }
+
+    /// The widget gallery shows small first, then medium, then large.
     private func addWidget(page: Int) {
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(forDuration: 2)
+        // Held on an icon instead of an empty spot.
+        let editHomeScreen = home.buttons["Edit Home Screen"]
+        if editHomeScreen.waitForExistence(timeout: 2) { editHomeScreen.tap() }
         tap(home.buttons["Edit"])
         tap(home.buttons["Add Widget"])
         let search = home.searchFields.firstMatch
         tap(search)
         search.typeText("Time Left")
         sleep(2)
-        snap("search-\(page)")
         tap(home.cells.matching(NSPredicate(format: "label CONTAINS 'Time Left'")).firstMatch)
         sleep(2)
         for _ in 0..<page { home.swipeLeft(); sleep(1) }

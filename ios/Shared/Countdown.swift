@@ -14,6 +14,13 @@ enum Countdown {
             let total = target.timeIntervalSince(start)
             return total <= 0 ? 0 : min(1, max(0, remaining(at: now) / total))
         }
+
+        /// One value per hour of the day, first hour first: how much of that hour is left, 0 to 1.
+        func hours(at now: Date) -> [Double] {
+            let count = max(1, Int((target.timeIntervalSince(start) / 3600).rounded(.up)))
+            let left = remaining(at: now) / 3600
+            return (0..<count).map { min(1, max(0, left - Double(count - 1 - $0))) }
+        }
     }
 
     enum Urgency { case calm, soon, urgent }
