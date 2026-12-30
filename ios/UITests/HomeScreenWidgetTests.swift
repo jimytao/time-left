@@ -73,7 +73,9 @@ final class HomeScreenWidgetTests: XCTestCase {
         snap("gallery-\(page)")
         tap(home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch)
         sleep(2)
-        tap(home.buttons["Done"])
+        // Sometimes the system has already left editing by itself.
+        let done = home.buttons["Done"]
+        if done.waitForExistence(timeout: 4), done.isHittable { done.tap() }
         sleep(2)
     }
 
