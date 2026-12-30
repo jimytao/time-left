@@ -68,17 +68,15 @@ final class HomeScreenWidgetTests: XCTestCase {
 
     /// The widget gallery shows small first, then medium, then large.
     private func addWidget(page: Int) {
-        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(forDuration: 2)
-        // Held on an icon instead of an empty spot.
-        let editHomeScreen = home.buttons["Edit Home Screen"]
-        if editHomeScreen.waitForExistence(timeout: 2) { editHomeScreen.tap() }
-        tap(home.buttons["Edit"])
-        tap(home.buttons["Add Widget"])
-        let search = home.searchFields.firstMatch
-        tap(search)
-        search.typeText("Time Left")
-        sleep(2)
-        tap(home.cells.matching(NSPredicate(format: "label CONTAINS 'Time Left'")).firstMatch)
+        let result = home.cells.matching(NSPredicate(format: "label CONTAINS 'Time Left'")).firstMatch
+        searchGallery()
+        // The system can take a while to list the widgets of an app that was only just installed.
+        for _ in 0..<8 where !result.waitForExistence(timeout: 8) {
+            tap(home.buttons["Close"])
+            sleep(5)
+            searchGallery()
+        }
+        tap(result)
         sleep(2)
         for _ in 0..<page { home.swipeLeft(); sleep(1) }
         snap("gallery-\(page)")
@@ -87,6 +85,22 @@ final class HomeScreenWidgetTests: XCTestCase {
         // Sometimes the system has already left editing by itself.
         let done = home.buttons["Done"]
         if done.waitForExistence(timeout: 4), done.isHittable { done.tap() }
+        sleep(2)
+    }
+
+    private func searchGallery() {
+        let edit = home.buttons["Edit"]
+        if !edit.exists {
+            home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(forDuration: 2)
+            // Held on an icon instead of an empty spot.
+            let editHomeScreen = home.buttons["Edit Home Screen"]
+            if editHomeScreen.waitForExistence(timeout: 2) { editHomeScreen.tap() }
+        }
+        tap(edit)
+        tap(home.buttons["Add Widget"])
+        let search = home.searchFields.firstMatch
+        tap(search)
+        search.typeText("Time Left")
         sleep(2)
     }
 
