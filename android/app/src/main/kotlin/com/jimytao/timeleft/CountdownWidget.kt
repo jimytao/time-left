@@ -48,6 +48,7 @@ class CountdownWidget : AppWidgetProvider() {
         val tall = height >= 260
         val wide = width >= 250 && !tall
         val sideRows = ((height - 24) / 27).coerceIn(1, 5)
+        fun hasTallHours(others: Int) = height >= 280 + 38 * others
         fun rowsBelow(hours: Boolean) = if (tall) ((height - (if (hours) 210 else 150)) / 38).coerceIn(1, 8) else 1
     }
 
@@ -120,7 +121,7 @@ class CountdownWidget : AppWidgetProvider() {
 
             views.removeAllViews(R.id.hours)
             show(views, R.id.hours, hours)
-            if (hours) addHours(context, views, day.hours(now), urgency)
+            if (hours) addHours(context, views, day.hours(now), urgency, if (room.hasTallHours(others.size)) R.layout.hour_row_tall else R.layout.hour_row)
 
             // With seconds, the launcher does the ticking itself, so the app never has to run every second.
             views.setViewVisibility(R.id.number, if (target.showSeconds) View.GONE else View.VISIBLE)
@@ -157,14 +158,14 @@ class CountdownWidget : AppWidgetProvider() {
         }
 
         /** The day as blocks of one hour, twelve in a row. Hours that are gone are empty. */
-        private fun addHours(context: Context, views: RemoteViews, hours: List<Double>, urgency: Countdown.Urgency) {
+        private fun addHours(context: Context, views: RemoteViews, hours: List<Double>, urgency: Countdown.Urgency, rowLayout: Int) {
             val block = when (urgency) {
                 Countdown.Urgency.CALM -> R.layout.hour_calm
                 Countdown.Urgency.SOON -> R.layout.hour_soon
                 Countdown.Urgency.URGENT -> R.layout.hour_urgent
             }
             for (part in hours.chunked(12)) {
-                val row = RemoteViews(context.packageName, R.layout.hour_row)
+                val row = RemoteViews(context.packageName, rowLayout)
                 for (i in 0 until 12) {
                     val hour = RemoteViews(context.packageName, block)
                     if (i < part.size) hour.setProgressBar(R.id.hour, 100, (part[i] * 100).roundToInt(), false)

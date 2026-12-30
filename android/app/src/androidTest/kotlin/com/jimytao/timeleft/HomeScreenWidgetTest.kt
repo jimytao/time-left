@@ -35,7 +35,8 @@ class HomeScreenWidgetTest {
         find(By.text("Add the widget"))
         snap("1-app")
         find(By.text("Add the widget")).click()
-        find(By.text(Pattern.compile("add (to home screen|automatically)", Pattern.CASE_INSENSITIVE))).click()
+        // The dialog's title may say the same as the button.
+        find(By.text(Pattern.compile("add (to home screen|automatically)", Pattern.CASE_INSENSITIVE)).clickable(true)).click()
         Thread.sleep(3000)
         snap("1-added")
         goHome()
