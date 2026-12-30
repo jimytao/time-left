@@ -11,3 +11,13 @@
 
 # Private development log
 /DEVLOG.md
+
+# Android
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/app/build/
+/android/local.properties
+*.apk
+*.jks
+*.keystore

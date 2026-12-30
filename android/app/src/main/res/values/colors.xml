@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">#FFFFFF</color>
+    <color name="text">#1E2126</color>
+    <color name="dim">#62676F</color>
+    <color name="track">#261E2126</color>
+    <color name="calm">#1F9D88</color>
+    <color name="soon">#A96500</color>
+    <color name="urgent">#CB3A2A</color>
+    <color name="icon_background">#1B1E24</color>
+</resources>

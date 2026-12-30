@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Time Left</string>
+    <string name="widget_description">How much of your day is left.</string>
+    <string name="widget_settings">Widget settings</string>
+    <string name="preview_label">Until bedtime</string>
+    <string name="preview_number">9h 21m</string>
+    <string name="preview_time">23:30</string>
+</resources>

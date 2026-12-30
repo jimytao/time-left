@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">#1B1E24</color>
+    <color name="text">#F4F5F7</color>
+    <color name="dim">#A9AFB9</color>
+    <color name="track">#33F4F5F7</color>
+    <color name="calm">#5EC8B5</color>
+    <color name="soon">#F7B955</color>
+    <color name="urgent">#FF7A6B</color>
+</resources>
