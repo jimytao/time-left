@@ -1,0 +1,255 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Time Left Settings" Width="480" Height="700" MinWidth="420" MinHeight="360"
+        WindowStartupLocation="CenterScreen" Background="#F3F4F6" Foreground="#1E2126"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Accent" Color="#1F7A6C"/>
+    <SolidColorBrush x:Key="Dim" Color="#5F656E"/>
+    <SolidColorBrush x:Key="Line" Color="#D5D8DD"/>
+
+    <Style x:Key="Section" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="4,18,0,8"/>
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="16,6"/>
+    </Style>
+    <Style x:Key="Row" TargetType="DockPanel">
+      <Setter Property="MinHeight" Value="40"/>
+      <Setter Property="LastChildFill" Value="True"/>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style TargetType="TextBox">
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="B" CornerRadius="6" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+              <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+              </Trigger>
+              <Trigger Property="Tag" Value="bad">
+                <Setter TargetName="B" Property="BorderBrush" Value="#CB3A2A"/>
+                <Setter TargetName="B" Property="Background" Value="#FDF0EE"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="MinHeight" Value="40"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <DockPanel Background="Transparent">
+              <Border x:Name="Track" DockPanel.Dock="Right" Width="40" Height="22" CornerRadius="11" Background="#8A9099" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Ellipse x:Name="Knob" Width="16" Height="16" Fill="White" HorizontalAlignment="Left" Margin="3,0"/>
+              </Border>
+              <ContentPresenter VerticalAlignment="Center"/>
+            </DockPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent}"/>
+                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Track" Property="BorderBrush" Value="#1E2126"/>
+                <Setter TargetName="Track" Property="BorderThickness" Value="1.5"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Choice" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="B" CornerRadius="8" BorderThickness="1.5" BorderBrush="{StaticResource Line}" Background="White" Padding="12,10">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="B" Property="BorderBrush" Value="#A6ACB5"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                <Setter TargetName="B" Property="Background" Value="#EDF6F4"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="B" Property="BorderBrush" Value="#1E2126"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="Button">
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Padding" Value="14,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="B" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource Line}" Background="White" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="B" Property="Background" Value="#EEF0F2"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="B" Property="BorderBrush" Value="#1E2126"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="20,2,20,24">
+
+      <TextBlock Style="{StaticResource Section}" Text="Daily target"/>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <DockPanel Style="{StaticResource Row}">
+            <TextBox x:Name="TargetTime" DockPanel.Dock="Right" Width="76" MaxLength="5"/>
+            <TextBlock Text="Until" DockPanel.Dock="Left" Margin="0,0,10,0"/>
+            <TextBox x:Name="TargetName" Margin="0,0,10,0" MaxLength="12"/>
+          </DockPanel>
+          <DockPanel Style="{StaticResource Row}">
+            <TextBox x:Name="ResetTime" DockPanel.Dock="Right" Width="76" MaxLength="5"/>
+            <TextBlock Text="A new day starts at"/>
+          </DockPanel>
+          <TextBlock x:Name="ResetHint" Style="{StaticResource Hint}" Margin="0,2,0,8"/>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Style="{StaticResource Section}" Text="Other times"/>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <StackPanel x:Name="ExtraList"/>
+          <DockPanel Style="{StaticResource Row}">
+            <Button x:Name="AddExtra" DockPanel.Dock="Right" Content="Add"/>
+            <TextBlock Style="{StaticResource Hint}" Text="Meals, leaving home, end of class. Shown under the main countdown."/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Style="{StaticResource Section}" Text="Placement"/>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <Grid Margin="0,8,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <RadioButton x:Name="LayerBottom" GroupName="Layer" Style="{StaticResource Choice}">
+              <StackPanel>
+                <TextBlock Text="On the desktop" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource Hint}" Text="Any window can cover it"/>
+              </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="LayerTop" Grid.Column="2" GroupName="Layer" Style="{StaticResource Choice}">
+              <StackPanel>
+                <TextBlock Text="Always on top" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource Hint}" Text="Visible over full-screen video"/>
+              </StackPanel>
+            </RadioButton>
+          </Grid>
+          <CheckBox x:Name="Locked" Style="{StaticResource Switch}">
+            <StackPanel Margin="0,4">
+              <TextBlock Text="Lock"/>
+              <TextBlock Style="{StaticResource Hint}" Text="Clicks pass straight through. Hover to show a small lock, then click it to unlock."/>
+            </StackPanel>
+          </CheckBox>
+          <CheckBox x:Name="FadeOnHover" Style="{StaticResource Switch}">
+            <StackPanel Margin="0,4">
+              <TextBlock Text="Fade on hover"/>
+              <TextBlock Style="{StaticResource Hint}" Text="When on top and locked, so you can see the buttons under it"/>
+            </StackPanel>
+          </CheckBox>
+          <DockPanel Style="{StaticResource Row}">
+            <Button x:Name="ResetPosition" DockPanel.Dock="Right" Content="Reset"/>
+            <TextBlock Text="Default position and size"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Style="{StaticResource Section}" Text="Show"/>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <CheckBox x:Name="ShowLabel" Style="{StaticResource Switch}" Content="Label"/>
+          <CheckBox x:Name="ShowClock" Style="{StaticResource Switch}" Content="Current time"/>
+          <CheckBox x:Name="ShowBar" Style="{StaticResource Switch}" Content="Bar for how much of the day is left"/>
+          <CheckBox x:Name="ShowSeconds" Style="{StaticResource Switch}" Content="Seconds"/>
+          <CheckBox x:Name="ColorAlert" Style="{StaticResource Switch}">
+            <StackPanel Margin="0,4">
+              <TextBlock Text="Change colour when time is short"/>
+              <TextBlock Style="{StaticResource Hint}" Text="Orange under 2 hours, red under 30 minutes"/>
+            </StackPanel>
+          </CheckBox>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Style="{StaticResource Section}" Text="Appearance"/>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <Grid Margin="0,8,0,4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <RadioButton x:Name="ThemeDark" GroupName="Theme" Style="{StaticResource Choice}" Content="Dark"/>
+            <RadioButton x:Name="ThemeLight" Grid.Column="2" GroupName="Theme" Style="{StaticResource Choice}" Content="Light"/>
+          </Grid>
+          <DockPanel Style="{StaticResource Row}">
+            <TextBlock Text="Background" DockPanel.Dock="Left" Margin="0,0,14,0"/>
+            <TextBlock x:Name="OpacityText" DockPanel.Dock="Right" Width="44" TextAlignment="Right"/>
+            <Slider x:Name="BackgroundOpacity" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" IsMoveToPointEnabled="True" VerticalAlignment="Center"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Style="{StaticResource Section}" Text="System"/>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <CheckBox x:Name="AutoStart" Style="{StaticResource Switch}" Content="Start with Windows"/>
+          <DockPanel Style="{StaticResource Row}">
+            <Button x:Name="Quit" DockPanel.Dock="Right" Content="Quit"/>
+            <TextBlock Text="Close the countdown"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

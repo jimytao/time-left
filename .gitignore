@@ -1,0 +1,10 @@
+# Build output
+/TimeLeft.exe
+/ios/build/
+*.xcodeproj/
+*.ipa
+
+# Personal settings and logs, written next to the exe
+/settings.json
+/settings.json.*
+/error.log
