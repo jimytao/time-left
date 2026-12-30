@@ -35,10 +35,11 @@ class WidgetSettingsActivity : ComponentActivity() {
             }
 
             Screen("Widget settings") {
-                Card { Summary(own ?: settings.appTarget, emptyList()) }
+                Card { Summary(own ?: settings.appTarget, settings.othersFor(id)) }
                 Card {
                     SwitchRow("Same target as the app", own == null) { save(if (it) null else settings.appTarget) }
                     own?.let { TargetFields(it, ::save) }
+                    Hint("Your other times come from the app.")
                 }
                 Button({ finish() }, Modifier.fillMaxWidth()) { Text("Done") }
             }

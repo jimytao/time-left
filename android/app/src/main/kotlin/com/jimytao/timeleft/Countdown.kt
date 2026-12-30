@@ -4,6 +4,7 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.Locale
+import kotlin.math.ceil
 
 /** Pure time arithmetic, no UI. Same rules as the Windows and iOS versions. */
 object Countdown {
@@ -15,6 +16,13 @@ object Countdown {
         fun fraction(now: ZonedDateTime): Double {
             val total = Duration.between(start, target).toMillis()
             return if (total <= 0) 0.0 else (remaining(now).toMillis().toDouble() / total).coerceIn(0.0, 1.0)
+        }
+
+        /** One value per hour of the day, first hour first: how much of that hour is left, 0 to 1. */
+        fun hours(now: ZonedDateTime): List<Double> {
+            val count = ceil(Duration.between(start, target).toMillis() / 3_600_000.0).toInt().coerceAtLeast(1)
+            val left = remaining(now).toMillis() / 3_600_000.0
+            return List(count) { (left - (count - 1 - it)).coerceIn(0.0, 1.0) }
         }
     }
 

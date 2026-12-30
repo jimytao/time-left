@@ -20,6 +20,7 @@ import android.widget.RemoteViews
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.util.Date
+import kotlin.math.roundToInt
 
 class CountdownWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -41,6 +42,15 @@ class CountdownWidget : AppWidgetProvider() {
 
     override fun onDisabled(context: Context) = context.getSystemService(AlarmManager::class.java).cancel(tick(context))
 
+    /** The size of a widget in dp, and what fits in it. */
+    private class Room(width: Int, private val height: Int) {
+        val low = height in 1..90
+        val tall = height >= 260
+        val wide = width >= 250 && !tall
+        val sideRows = ((height - 24) / 27).coerceIn(1, 5)
+        fun rowsBelow(hours: Boolean) = if (tall) ((height - (if (hours) 210 else 150)) / 38).coerceIn(1, 8) else 1
+    }
+
     companion object {
         private const val ACTION_TICK = "com.jimytao.timeleft.TICK"
 
@@ -52,8 +62,12 @@ class CountdownWidget : AppWidgetProvider() {
             val now = ZonedDateTime.now()
             for (id in ids) {
                 val target = settings.ownTarget(id) ?: settings.appTarget
-                val height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-                manager.updateAppWidget(id, render(context, id, target, now, compact = height in 1..90))
+                val others = othersAt(now, target.resetMinutes, settings.othersFor(id))
+                // In portrait, a widget is as narrow and as tall as these two say.
+                val options = manager.getAppWidgetOptions(id)
+                val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+                val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+                manager.updateAppWidget(id, render(context, id, target, others, now, Room(width, height)))
             }
             scheduleNextMinute(context)
         }
@@ -74,7 +88,7 @@ class CountdownWidget : AppWidgetProvider() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        private fun render(context: Context, id: Int, target: Target, now: ZonedDateTime, compact: Boolean): RemoteViews {
+        private fun render(context: Context, id: Int, target: Target, others: List<OtherTime>, now: ZonedDateTime, room: Room): RemoteViews {
             val day = target.day(now)
             val left = day.remaining(now)
             val over = left <= Duration.ZERO
@@ -82,9 +96,31 @@ class CountdownWidget : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget)
 
             views.setTextViewText(R.id.label, Countdown.label(target.name, over))
-            views.setTextViewText(R.id.time, DateFormat.getTimeFormat(context).format(Date.from(day.target.toInstant())))
-            views.setViewVisibility(R.id.label, if (compact) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.time, if (compact) View.GONE else View.VISIBLE)
+            views.setTextViewText(R.id.time, clock(context, day.target))
+            show(views, R.id.label, !room.low)
+
+            val nothingBelow = room.wide || others.isEmpty()
+            show(views, R.id.footer, !room.low && (room.tall || nothingBelow))
+            show(views, R.id.share, room.tall || (room.wide && others.isEmpty()))
+            views.setTextViewText(R.id.share, "${(day.fraction(now) * 100).roundToInt()}% of the day left")
+
+            // Beside the target on a wide widget, under it on the others.
+            views.removeAllViews(R.id.side)
+            views.removeAllViews(R.id.below)
+            show(views, R.id.side, room.wide && others.isNotEmpty())
+            show(views, R.id.below, !nothingBelow && !room.low)
+            val hours = room.tall && others.size <= 2
+            if (room.wide) {
+                val row = if (others.size <= 2 && !room.low) R.layout.other_block else R.layout.other_row
+                others.take(room.sideRows).forEach { views.addView(R.id.side, otherRow(context, row, it)) }
+            } else {
+                val row = if (room.tall) R.layout.other_row_large else R.layout.other_row
+                others.take(room.rowsBelow(hours)).forEach { views.addView(R.id.below, otherRow(context, row, it)) }
+            }
+
+            views.removeAllViews(R.id.hours)
+            show(views, R.id.hours, hours)
+            if (hours) addHours(context, views, day.hours(now), urgency)
 
             // With seconds, the launcher does the ticking itself, so the app never has to run every second.
             views.setViewVisibility(R.id.number, if (target.showSeconds) View.GONE else View.VISIBLE)
@@ -94,19 +130,11 @@ class CountdownWidget : AppWidgetProvider() {
             views.setChronometerCountDown(R.id.ticking, !over)
             views.setChronometer(R.id.ticking, SystemClock.elapsedRealtime() + left.toMillis(), null, target.showSeconds)
 
-            val color = when (urgency) {
-                Countdown.Urgency.CALM -> R.color.text
-                Countdown.Urgency.SOON -> R.color.soon
-                Countdown.Urgency.URGENT -> R.color.urgent
-            }
-            for (view in intArrayOf(R.id.number, R.id.ticking)) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) views.setColor(view, "setTextColor", color)
-                else views.setTextColor(view, context.getColor(color))
-            }
+            for (view in intArrayOf(R.id.number, R.id.ticking)) setTextColor(context, views, view, numberColor(urgency))
 
             val bars = mapOf(Countdown.Urgency.CALM to R.id.bar_calm, Countdown.Urgency.SOON to R.id.bar_soon, Countdown.Urgency.URGENT to R.id.bar_urgent)
             for ((level, bar) in bars) {
-                views.setViewVisibility(bar, if (level == urgency) View.VISIBLE else View.GONE)
+                views.setViewVisibility(bar, if (level == urgency && !hours) View.VISIBLE else View.GONE)
                 views.setProgressBar(bar, 1000, (day.fraction(now) * 1000).toInt(), false)
             }
 
@@ -119,6 +147,50 @@ class CountdownWidget : AppWidgetProvider() {
             )
             return views
         }
+
+        private fun otherRow(context: Context, layout: Int, other: OtherTime) = RemoteViews(context.packageName, layout).apply {
+            setTextViewText(R.id.name, other.name)
+            setTextViewText(R.id.value, other.text)
+            setTextColor(context, this, R.id.value, if (other.over) R.color.dim else numberColor(Countdown.urgency(other.remaining)))
+            if (layout != R.layout.other_block) setTextColor(context, this, R.id.name, if (other.over) R.color.dim else R.color.text)
+            if (layout == R.layout.other_row_large) setTextViewText(R.id.clock, clock(context, other.at))
+        }
+
+        /** The day as blocks of one hour, twelve in a row. Hours that are gone are empty. */
+        private fun addHours(context: Context, views: RemoteViews, hours: List<Double>, urgency: Countdown.Urgency) {
+            val block = when (urgency) {
+                Countdown.Urgency.CALM -> R.layout.hour_calm
+                Countdown.Urgency.SOON -> R.layout.hour_soon
+                Countdown.Urgency.URGENT -> R.layout.hour_urgent
+            }
+            for (part in hours.chunked(12)) {
+                val row = RemoteViews(context.packageName, R.layout.hour_row)
+                for (i in 0 until 12) {
+                    val hour = RemoteViews(context.packageName, block)
+                    if (i < part.size) hour.setProgressBar(R.id.hour, 100, (part[i] * 100).roundToInt(), false)
+                    else hour.setViewVisibility(R.id.hour, View.INVISIBLE)
+                    row.addView(R.id.hour_row, hour)
+                }
+                views.addView(R.id.hours, row)
+            }
+        }
+
+        private fun numberColor(urgency: Countdown.Urgency) = when (urgency) {
+            Countdown.Urgency.CALM -> R.color.text
+            Countdown.Urgency.SOON -> R.color.soon
+            Countdown.Urgency.URGENT -> R.color.urgent
+        }
+
+        private fun setTextColor(context: Context, views: RemoteViews, view: Int, color: Int) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) views.setColor(view, "setTextColor", color)
+            else views.setTextColor(view, context.getColor(color))
+        }
+
+        private fun show(views: RemoteViews, view: Int, visible: Boolean) =
+            views.setViewVisibility(view, if (visible) View.VISIBLE else View.GONE)
+
+        private fun clock(context: Context, at: ZonedDateTime): String =
+            DateFormat.getTimeFormat(context).format(Date.from(at.toInstant()))
 
         /** "9h 21m" with large digits and small units. */
         private fun bigText(left: Duration): CharSequence = SpannableStringBuilder().apply {

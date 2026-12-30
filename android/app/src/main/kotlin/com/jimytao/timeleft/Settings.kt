@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.time.Duration
 import java.time.ZonedDateTime
 
 data class Target(
@@ -17,6 +18,21 @@ data class Target(
 }
 
 data class TimePoint(val name: String = "Dinner", val minutes: Int = 18 * 60)
+
+/** One of the smaller times under the main target. */
+data class OtherTime(val name: String, val at: ZonedDateTime, val remaining: Duration) {
+    val over get() = remaining <= Duration.ZERO
+    val text get() = Countdown.text(remaining) + if (over) " ago" else ""
+}
+
+/** What is coming next goes first, then what has passed, latest first. A widget shows as many as it has room for. */
+fun othersAt(now: ZonedDateTime, resetMinutes: Int, points: List<TimePoint>): List<OtherTime> {
+    val (past, coming) = points.map {
+        val day = Countdown.day(now, resetMinutes, it.minutes)
+        OtherTime(it.name, day.target, day.remaining(now))
+    }.partition { it.over }
+    return coming.sortedBy { it.remaining } + past.sortedByDescending { it.remaining }
+}
 
 /** Widgets follow the app's target until they are given one of their own. */
 class Settings(context: Context) {
@@ -39,6 +55,12 @@ class Settings(context: Context) {
 
     fun setOwnTarget(widgetId: Int, target: Target?) {
         if (target == null) prefs.edit { remove("widget_$widgetId") } else writeTarget("widget_$widgetId", target)
+    }
+
+    /** A widget that counts to its own time shows the app's main target among the others. */
+    fun othersFor(widgetId: Int): List<TimePoint> {
+        val own = ownTarget(widgetId) ?: return extras
+        return (listOf(TimePoint(appTarget.name, appTarget.targetMinutes)) + extras).filter { it.minutes != own.targetMinutes }
     }
 
     private fun writeTarget(key: String, target: Target) = prefs.edit {

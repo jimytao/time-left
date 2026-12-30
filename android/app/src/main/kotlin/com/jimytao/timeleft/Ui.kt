@@ -52,6 +52,7 @@ import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.util.Calendar
+import java.util.Date
 
 @Composable
 fun Screen(title: String, content: @Composable ColumnScope.() -> Unit) {
@@ -126,13 +127,13 @@ fun Summary(target: Target, extras: List<TimePoint>) {
     Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(colorResource(R.color.track))) {
         Box(Modifier.fillMaxWidth(day.fraction(now).toFloat()).fillMaxHeight().clip(CircleShape).background(color))
     }
-    for (point in extras) {
-        val rest = Countdown.day(now, target.resetMinutes, point.minutes).remaining(now)
-        val past = rest <= Duration.ZERO
-        val rowColor = if (past) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(point.name, Modifier.weight(1f), rowColor, maxLines = 1)
-            Text(Countdown.text(rest) + if (past) " ago" else " left", color = rowColor, fontWeight = FontWeight.SemiBold)
+    val context = LocalContext.current
+    for (other in othersAt(now, target.resetMinutes, extras)) {
+        val rowColor = if (other.over) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(other.name, Modifier.weight(1f), rowColor, maxLines = 1)
+            Hint(DateFormat.getTimeFormat(context).format(Date.from(other.at.toInstant())))
+            Text(other.text, color = rowColor, fontWeight = FontWeight.SemiBold)
         }
     }
 }

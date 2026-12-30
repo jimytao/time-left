@@ -33,7 +33,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             var target by remember { mutableStateOf(settings.appTarget) }
             var extras by remember { mutableStateOf(settings.extras) }
-            fun saveExtras(list: List<TimePoint>) { extras = list; settings.extras = list }
+            fun saveExtras(list: List<TimePoint>) {
+                extras = list
+                settings.extras = list
+                CountdownWidget.updateAll(this)
+            }
 
             Screen("Time Left") {
                 Card { Summary(target, extras) }
@@ -48,7 +52,7 @@ class MainActivity : ComponentActivity() {
                     } else {
                         Text("Touch and hold an empty spot on the home screen, choose Widgets, then Time Left.")
                     }
-                    Hint("Tap a widget to give it a target of its own. Touch and hold it to resize it.")
+                    Hint("Tap a widget to give it a target of its own. Touch and hold it to resize it: larger widgets show more of your times.")
                 }
 
                 Section("Daily target")
@@ -70,7 +74,7 @@ class MainActivity : ComponentActivity() {
                             TextButton({ saveExtras(extras.filterIndexed { j, _ -> j != i }) }) { Text("Remove") }
                         }
                     }
-                    Hint("Shown in this app, under the countdown.")
+                    Hint("Shown under your target. Larger widgets have room for more of them.")
                     TextButton({ saveExtras(extras + TimePoint()) }) { Text("Add a time") }
                 }
 

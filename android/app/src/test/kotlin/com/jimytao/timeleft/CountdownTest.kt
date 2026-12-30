@@ -59,4 +59,19 @@ class CountdownTest {
         assertEquals(0.5, day.fraction(at("2026-06-10T12:00:00")), 0.0001)
         assertEquals(0.0, day.fraction(at("2026-06-11T00:05:00")), 0.0)
     }
+
+    @Test fun hoursLeft() {
+        val day = Countdown.day(at("2026-06-10T20:15:00"), 0, 1410)
+        val hours = day.hours(at("2026-06-10T20:15:00"))
+        assertEquals(24, hours.size)
+        assertEquals(listOf(0.0, 0.25, 1.0, 1.0, 1.0), hours.takeLast(5))
+        assertEquals(0.0, day.hours(at("2026-06-10T23:45:00")).sum(), 0.0)
+    }
+
+    @Test fun otherTimesComeNextFirstThenPast() {
+        val points = listOf(TimePoint("Breakfast", 480), TimePoint("Gym", 1230), TimePoint("Lunch", 750), TimePoint("Dinner", 1080))
+        val others = othersAt(at("2026-06-10T17:00:00"), 0, points)
+        assertEquals(listOf("Dinner", "Gym", "Lunch", "Breakfast"), others.map { it.name })
+        assertEquals(listOf("1h 00m", "3h 30m", "4h 30m ago", "9h 00m ago"), others.map { it.text })
+    }
 }
