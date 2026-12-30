@@ -24,11 +24,11 @@ class WidgetSheet : Activity() {
         host = AppWidgetHost(this, 1)
         column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.GRAY); setPadding(dp(12), dp(48), 0, 0) }
         setContentView(column)
-        host.startListening()
     }
 
     fun showAll() {
         host.deleteHost()
+        host.startListening() // Deleting the host also stops its updates.
         widgets.clear()
         column.removeAllViews()
         for (row in listOf(listOf(170 to 160, 170 to 64), listOf(360 to 160), listOf(360 to 340))) {

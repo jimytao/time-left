@@ -10,6 +10,7 @@ adb shell input keyevent KEYCODE_HOME; sleep 30
 adb shell am instrument -w com.jimytao.timeleft.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
 mkdir -p shots
 adb pull $files/. shots || true
+adb logcat -d > shots/logcat.txt || true
 adb shell cmd uimode night yes || true
 adb shell am start -W -n com.jimytao.timeleft/.MainActivity; sleep 3
 adb exec-out screencap -p > shots/5-app-dark.png

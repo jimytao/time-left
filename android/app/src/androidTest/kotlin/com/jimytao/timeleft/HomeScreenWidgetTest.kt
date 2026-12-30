@@ -36,7 +36,8 @@ class HomeScreenWidgetTest {
         snap("1-app")
         find(By.text("Add the widget")).click()
         find(By.text(Pattern.compile("add (to home screen|automatically)", Pattern.CASE_INSENSITIVE))).click()
-        Thread.sleep(2000)
+        Thread.sleep(3000)
+        snap("1-added")
         goHome()
 
         val before = find(number).text
@@ -45,6 +46,7 @@ class HomeScreenWidgetTest {
         snap("2-home")
 
         // The alarm must redraw the widget when the next minute starts, with the app in the background.
+        device.waitForIdle()
         Thread.sleep(63_000)
         assertNotEquals("The widget did not move on after a minute", before, find(number).text)
 
@@ -100,6 +102,7 @@ class HomeScreenWidgetTest {
     private fun find(what: BySelector): UiObject2 = device.wait(Until.findObject(what), 15_000) ?: run {
         snap("missing")
         device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "missing.xml"))
+        File(context.getExternalFilesDir(null), "appwidgets.txt").writeText(device.executeShellCommand("dumpsys appwidget"))
         throw AssertionError("Not on screen: $what")
     }
 

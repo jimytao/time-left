@@ -4,7 +4,7 @@ A clock tells you what time it is. Time Left tells you how much of your day is l
 
 ![Two Time Left widgets on Windows, dark and light](docs/windows.png)
 
-It runs on Windows and iPhone. It is free, open source, and collects nothing: there is no network code in either app.
+It runs on Windows, iPhone and Android. It is free, open source, and collects nothing: there is no network code in any of the apps.
 
 ## Windows
 
@@ -35,23 +35,47 @@ powershell -ExecutionPolicy Bypass -File windows\build.ps1
 
 <img src="docs/ios.png" width="280" alt="Small and medium Time Left widgets on an iPhone Home Screen">
 
-A Home Screen widget, small or medium, plus round, rectangular and one-line widgets for the Lock Screen. Requires iOS 17.
+Home Screen widgets in three sizes, plus round, rectangular and one-line widgets for the Lock Screen. Requires iOS 17.
+
+Set everything in the app: your daily target, and any other times you want to keep an eye on, such as dinner. The widgets follow.
+
+| Size | Shows |
+| --- | --- |
+| Small | The target and the next of your other times |
+| Medium | The target on the left, up to four other times on the right |
+| Large | The target and up to five other times. With two or fewer, it also draws the day as blocks of one hour |
 
 The app is not in the App Store. Download `TimeLeft.ipa` from the [latest release](https://github.com/jimytao/time-left/releases/latest) and install it with a tool that signs it with your own Apple ID, such as Sideloadly. With a free Apple ID it expires after 7 days and has to be installed again.
 
 Touch and hold an empty spot on the Home Screen, tap Edit, then Add Widget, and search for Time Left.
 
-Each widget has its own target: touch and hold it and choose Edit Widget. This needs no App Group, so it also works with a free Apple ID, and two widgets can count to two different times. The app itself shows the full countdown with seconds and any other times you add.
+To give one widget its own times, touch and hold it, choose Edit Widget and turn off "Same times as the app". Do the same if your sideloading tool does not support App Groups, which the widgets need to read the app's times. The app tells you when that is the case.
 
 ### Build
 
-Every push that touches `ios/` runs the tests on GitHub Actions and produces two artifacts: `TimeLeft-ipa` (unsigned) and `screenshots`.
+Every push that touches `ios/` runs the tests on GitHub Actions and produces two artifacts: `TimeLeft-ipa` (not signed with an Apple ID) and `screenshots`.
 
 On a Mac:
 
 ```sh
 brew install xcodegen
 cd ios && xcodegen generate && open TimeLeft.xcodeproj
+```
+
+## Android
+
+<img src="docs/android.png" width="280" alt="Time Left widgets on Android in three sizes">
+
+A home screen widget you can resize freely, and an app to set your times. Requires Android 8.
+
+Open the app and tap "Add the widget", or touch and hold an empty spot on the home screen and choose Widgets. Touch and hold the widget to resize it: the larger it is, the more of your times it shows. Tap it to give it a target of its own, or to show seconds.
+
+The widget redraws once a minute, and only while the phone is awake.
+
+To build it, with the Android SDK installed:
+
+```sh
+cd android && ./gradlew assembleDebug
 ```
 
 ## How time is counted
@@ -63,7 +87,7 @@ cd ios && xcodegen generate && open TimeLeft.xcodeproj
 
 ## Versions
 
-Both apps share one version number, kept in [`VERSION`](VERSION). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+All apps share one version number, kept in [`VERSION`](VERSION). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
