@@ -37,7 +37,7 @@ class HomeScreenWidgetTest {
         find(By.text("Add the widget")).click()
         find(By.text(Pattern.compile("add (to home screen|automatically)", Pattern.CASE_INSENSITIVE))).click()
         Thread.sleep(2000)
-        device.pressHome()
+        goHome()
 
         val before = find(number).text
         assertNotNull(device.findObject(By.textContains("bedtime")))
@@ -54,7 +54,7 @@ class HomeScreenWidgetTest {
         find(By.text("bedtime")).text = "sleep"
         device.waitForIdle()
         snap("3-widget-settings")
-        device.pressHome()
+        goHome()
         val ticking = find(By.res(context.packageName, "ticking"))
         find(By.textContains("sleep"))
         val second = ticking.text
@@ -84,6 +84,15 @@ class HomeScreenWidgetTest {
             }
         }
         settings.extras = emptyList()
+    }
+
+    /** The system may put a new widget on the second page. */
+    private fun goHome() {
+        device.pressHome()
+        if (device.wait(Until.hasObject(By.pkg(context.packageName)), 5_000) == true) return
+        val y = device.displayHeight / 2
+        device.swipe(device.displayWidth * 9 / 10, y, device.displayWidth / 10, y, 20)
+        device.waitForIdle()
     }
 
     private fun swipeUp() = device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 30)
