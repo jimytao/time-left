@@ -34,8 +34,15 @@ final class HomeScreenWidgetTests: XCTestCase {
         sleep(5)
         snap("home-large")
 
-        widget("bedtime").press(forDuration: 1.5)
-        tap(home.buttons["Edit Widget"])
+        widget("bedtime").press(forDuration: 1)
+        let edit = home.buttons["Edit Widget"]
+        if edit.waitForExistence(timeout: 8) {
+            edit.tap()
+        } else {
+            // On a slow machine the touch lasts longer and starts editing the Home Screen. There, a tap opens the settings.
+            snap("editing-home-screen")
+            widget("bedtime").tap()
+        }
         XCTAssertTrue(home.switches.firstMatch.waitForExistence(timeout: 60), "The widget's settings did not load")
         sleep(1)
         snap("edit-widget")
