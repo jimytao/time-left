@@ -50,7 +50,7 @@ xattr -dr com.apple.quarantine "/Applications/Time Left.app"
 | Resize | Unlock, then drag the bottom right corner (keeps proportions) |
 | Open settings | Double-click the widget, choose Settings in the menu bar, or open the app again |
 
-- **Placement:** always on top, or on the desktop below every window. Either way it shows on every desktop (Space), and on top also over full-screen apps.
+- **Placement:** always on top, or on the desktop below every window. Either way it shows on every desktop (Space).
 - **Locked** means clicks pass through to whatever is underneath.
 - It has no Dock icon. Settings has Open at login.
 
