@@ -4,7 +4,7 @@ A clock tells you what time it is. Time Left tells you how much of your day is l
 
 ![Two Time Left widgets on Windows, dark and light](docs/windows.png)
 
-It runs on Windows, iPhone and Android. It is free, open source, and collects nothing: there is no network code in any of the apps.
+It runs on Windows, Mac, iPhone and Android. It is free, open source, and collects nothing: there is no network code in any of the apps.
 
 ## Windows
 
@@ -30,6 +30,40 @@ powershell -ExecutionPolicy Bypass -File windows\build.ps1
 - **Locked** means clicks pass through to whatever is underneath, including the caption buttons of a maximised window.
 - Nothing is installed. To find it like any other app, turn on "Show in the Start menu" in settings.
 - Settings are saved to `settings.json` next to the exe.
+
+## Mac
+
+<img src="docs/mac.jpg" width="700" alt="The Time Left widget on a Mac: on the left always on top, in front of another app's window; on the right on the desktop, behind it">
+
+A small widget that floats on the desktop, like the Windows one, with the time left in the menu bar too. Requires macOS 13 and runs natively on Apple silicon and Intel.
+
+Download `TimeLeft-mac.zip` from the [latest release](https://github.com/jimytao/time-left/releases/latest), unzip it and move Time Left to Applications. The app is not signed with an Apple developer ID, so the first time you open it macOS says it cannot check it. Open System Settings, then Privacy & Security, scroll down and click Open Anyway next to Time Left. Or run this once in Terminal:
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/Time Left.app"
+```
+
+| To | Do this |
+| --- | --- |
+| Lock or unlock | Use the hourglass in the menu bar, or right-click the widget |
+| Move | Unlock (blue border), then drag |
+| Resize | Unlock, then drag the bottom right corner (keeps proportions) |
+| Open settings | Double-click the widget, choose Settings in the menu bar, or open the app again |
+
+- **Placement:** always on top, or on the desktop below every window. Either way it shows on every desktop (Space).
+- **Locked** means clicks pass through to whatever is underneath.
+- It has no Dock icon. Settings has Open at login.
+
+### Build
+
+Every push that touches `mac/` runs the tests on GitHub Actions, starts the app next to another window to check which one is in front, and produces `TimeLeft-mac` (the app, zipped) and `screenshots-mac`.
+
+On a Mac:
+
+```sh
+brew install xcodegen
+cd mac && xcodegen generate && open TimeLeftMac.xcodeproj
+```
 
 ## iOS
 

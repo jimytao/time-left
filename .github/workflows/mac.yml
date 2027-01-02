@@ -1,0 +1,81 @@
+name: Mac
+
+on:
+  push:
+    branches: [main, mac]
+    paths: ["mac/**", "ios/Shared/**", "ios/Tests/**", "VERSION", ".github/workflows/mac.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: mac } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      # The widget hides times that have passed, so the screenshots need a day that is still young.
+      - name: Make it nine in the morning
+        run: |
+          offset=$(( (9 - 10#$(date -u +%H) + 36) % 24 - 12 ))
+          zone=$(printf 'Etc/GMT%+d' $((-offset)))
+          test -f "/usr/share/zoneinfo/$zone"
+          sudo ln -sf "/var/db/timezone/zoneinfo/$zone" /etc/localtime
+          date; case $(date +%H) in 09|10) ;; *) exit 1 ;; esac
+      - name: Test
+        run: |
+          xcodebuild -version
+          mkdir -p build
+          TEST_RUNNER_SNAPSHOT_DIR="$PWD/build/shots/tests" xcodebuild test -project TimeLeftMac.xcodeproj -scheme TimeLeft \
+            -destination "platform=macOS,arch=arm64" -derivedDataPath build/dd -resultBundlePath build/result.xcresult 2>&1 | tee build/test.log | grep -E "error|passed|failed|Executed" ; test ${PIPESTATUS[0]} = 0
+      - name: Pictures from the tests
+        if: always()
+        run: |
+          mkdir -p build/shots/tests
+          test -d build/result.xcresult && xcrun xcresulttool export attachments --path build/result.xcresult --output-path build/shots/tests/attachments || true
+          ls -R build/shots
+          test -d build/result.xcresult && xcrun xcresulttool get test-results tests --path build/result.xcresult --compact | python3 -c "
+          import json, sys
+          def walk(n, path=''):
+              if n.get('nodeType') == 'Failure Message': print('FAILED', path, '::', n.get('name'))
+              for c in n.get('children', []): walk(c, n.get('name', ''))
+          for n in json.load(sys.stdin).get('testNodes', []): walk(n)" || true
+      - name: Build the app for Apple silicon and Intel
+        run: |
+          xcodebuild build -project TimeLeftMac.xcodeproj -scheme TimeLeft -configuration Release -destination "generic/platform=macOS" \
+            -derivedDataPath build/release ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO -quiet
+          app="build/release/Build/Products/Release/Time Left.app"
+          lipo -archs "$app/Contents/MacOS/Time Left" | tee /dev/stderr | grep -q "x86_64 arm64"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$(cat ../VERSION)"
+          test "$(plutil -extract LSUIElement raw "$app/Contents/Info.plist")" = true
+          codesign --verify --deep --strict --verbose=2 "$app"
+          mkdir -p build/out && ditto -c -k --keepParent "$app" build/out/TimeLeft-mac.zip
+          echo "APP=$PWD/$app" >> "$GITHUB_ENV"
+      # Starts the built app as you would, next to another app's window, and checks from outside which window is in front.
+      - name: Try the app
+        run: |
+          mkdir -p build/shots/app
+          swiftc -O ci/cover.swift -o build/cover && swiftc -O ci/windows.swift -o build/windows
+          run() { "$APP/Contents/MacOS/Time Left" -demo YES "$@" & sleep 4; }
+          stop() { pkill -x "Time Left" || true; pkill -x cover || true; sleep 1; }
+          for mode in top desktop; do
+            placement=$([ $mode = top ] && echo onTop || echo onDesktop)
+            build/cover 40 80 700 480 30 & sleep 3
+            run -placement $placement -locked YES -at 600,200
+            screencapture -x build/shots/app/$mode.png
+            build/windows $mode | tee build/shots/app/windows-$mode.txt
+            stop
+          done
+          run -placement onTop -theme light -showSettings YES -at 900,120
+          id=$(build/windows settings | tee build/shots/app/windows-settings.txt | sed -n 's/^settings=//p')
+          screencapture -x build/shots/app/settings-screen.png
+          screencapture -x -o -l "$id" build/shots/app/settings.png
+          stop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots-mac, path: mac/build/shots, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: TimeLeft-mac, path: mac/build/out/TimeLeft-mac.zip }

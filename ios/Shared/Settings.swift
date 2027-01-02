@@ -51,6 +51,7 @@ struct AppSettings: Codable, Equatable {
 
     // MARK: Storage
 
+    #if os(iOS)
     private static let key = "settings"
 
     static func load() -> AppSettings {
@@ -72,6 +73,7 @@ struct AppSettings: Codable, Equatable {
         UserDefaults.standard.set(data, forKey: Self.key)
         SharedStorage.defaults?.set(data, forKey: Self.key)
     }
+    #endif
 }
 
 /// The App Group the app and its widgets share. Sideloading tools rename the group, or leave it out,
