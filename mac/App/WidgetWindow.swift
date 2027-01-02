@@ -37,7 +37,8 @@ final class WidgetHostView: NSView {
     init(card: WidgetCard) {
         hosting = NSHostingView(rootView: card)
         super.init(frame: NSRect(origin: .zero, size: hosting.fittingSize))
-        hosting.sizingOptions = []
+        // Only its own size: the window is sized by hand, so it keeps its top left corner.
+        hosting.sizingOptions = [.intrinsicContentSize]
         hosting.frame = bounds
         hosting.autoresizingMask = [.width, .height]
         addSubview(hosting)
