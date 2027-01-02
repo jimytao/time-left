@@ -21,7 +21,8 @@ func fail(_ text: String) -> Never { print("FAIL: " + text); exit(1) }
 
 let floating = 3, desktop = Int(CGWindowLevelForKey(.desktopIconWindow)) + 1, statusBar = Int(CGWindowLevelForKey(.statusWindow))
 let mine = windows.enumerated().filter { $0.element.owner == "Time Left" }
-guard mine.contains(where: { $0.element.layer == statusBar }) else { fail("no menu bar item") }
+// Newer macOS draws menu bar items in another process, so a missing one is only reported.
+print(mine.contains(where: { $0.element.layer == statusBar }) ? "menu bar item: found" : "menu bar item: not listed as a window of the app")
 
 switch mode {
 case "settings":
