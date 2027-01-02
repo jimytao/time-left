@@ -1,0 +1,62 @@
+name: TimeLeftMac
+options:
+  deploymentTarget:
+    macOS: "13.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.1.1" # Keep equal to /VERSION; CI checks it.
+    CURRENT_PROJECT_VERSION: "1"
+    # No Apple developer account: the app is signed "to run locally" (ad hoc).
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+targets:
+  TimeLeft:
+    type: application
+    platform: macOS
+    # The time arithmetic is shared with the iPhone app.
+    sources: [App, ../ios/Shared/Countdown.swift, ../ios/Shared/Settings.swift]
+    settings:
+      base:
+        PRODUCT_NAME: Time Left
+        PRODUCT_MODULE_NAME: TimeLeft
+        PRODUCT_BUNDLE_IDENTIFIER: com.jimytao.timeleft.mac
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: build/generated/Info.plist
+      properties:
+        CFBundleDisplayName: Time Left
+        CFBundleName: Time Left
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.productivity
+        # A menu bar app: no Dock icon.
+        LSUIElement: true
+        NSHumanReadableCopyright: MIT License
+    scheme:
+      testTargets: [SharedTests, TimeLeftMacTests]
+  # The iPhone app's tests of the time arithmetic, run again on the Mac.
+  SharedTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [../ios/Tests, ../ios/Shared/Countdown.swift, ../ios/Shared/Settings.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jimytao.timeleft.mac.sharedtests
+        GENERATE_INFOPLIST_FILE: YES
+  # Tests of the widget window, run inside the app.
+  TimeLeftMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: TimeLeft
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jimytao.timeleft.mac.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Time Left.app/Contents/MacOS/Time Left
+        BUNDLE_LOADER: $(TEST_HOST)

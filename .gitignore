@@ -21,3 +21,6 @@
 *.apk
 *.jks
 *.keystore
+
+# Mac
+/mac/build/
