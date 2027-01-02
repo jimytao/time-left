@@ -74,14 +74,6 @@ jobs:
           screencapture -x build/shots/app/settings-screen.png
           screencapture -x -o -l "$id" build/shots/app/settings.png
           stop
-      # TEMPORARY: prints small copies of the pictures into the log, to check them while developing.
-      - name: Pictures in the log
-        if: always()
-        run: |
-          find build/shots -name '*.png' | while read -r f; do
-            sips -s format jpeg -s formatOptions 70 -Z 1100 "$f" --out /tmp/p.jpg >/dev/null 2>&1 || continue
-            echo "BEGIN-PICTURE $f"; base64 -i /tmp/p.jpg | fold -w 2000; echo "END-PICTURE"
-          done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots-mac, path: mac/build/shots, if-no-files-found: ignore }

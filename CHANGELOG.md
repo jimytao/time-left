@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org). All apps share one version number.
 
+## Unreleased
+
+- **Mac:** first version. A widget that floats always on top or sits on the desktop below every window, locks so clicks pass through, resizes, and shows the time left in the menu bar.
+
 ## 1.1.1 - 2026-12-30
 
 - **All apps:** one of your other times disappears once it has passed, and returns when the next day starts. Before, it stayed and counted up ("1h 04m ago").
